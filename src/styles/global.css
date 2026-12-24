@@ -91,7 +91,7 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
 .contacts span { border-bottom: 2px solid currentColor; overflow-wrap: anywhere; }
 
 /* Contenuti in una pagina sola, con la colonna della timeline a destra. */
-.det { grid-area: 1 / 2 / 3; min-height: 0; padding: 0; overflow: auto; background: var(--paper); }
+.det { position: relative; grid-area: 1 / 2 / 3; min-height: 0; padding: 0; overflow: auto; background: var(--paper); }
 .det:focus { outline: 0; }
 .flow { --rail: 316px; --trunk: 40px; --fish: 68px; --head: 72px; position: relative; }
 .flow:not(:has(+ section)) { min-height: 100%; }
