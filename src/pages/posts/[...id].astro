@@ -25,4 +25,8 @@ const back = section
     <div class="text"><Content /></div>
     {section && <p class="quiet">{section.byline}</p>}
   </main>
+  <script>
+    import { keys } from '../../lib/keys';
+    keys({ box: () => document.documentElement });
+  </script>
 </BaseLayout>

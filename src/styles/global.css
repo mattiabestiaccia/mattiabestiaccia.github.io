@@ -218,6 +218,12 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 }
 .keys a { padding: 8px 0; }
 .keys :focus-visible { outline-color: var(--lilac); }
+.mode { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px; border: 0; background: #8fd07f; color: #1f2c1e; font: inherit; cursor: pointer; }
+.mode[hidden] { display: none; }
+.mode i:empty { display: none; }
+.mode[data-mode="INSERT"] { background: #effbea; }
+.mode[data-mode="COMMAND"] { background: #cbb8f7; }
+.mode[data-mode="OFF"] { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
 .kb { margin-right: auto; }
 .kb button { min-width: 32px; min-height: 32px; border: 0; background: #cbb8f7; color: #1f2c1e; font: inherit; cursor: pointer; }
 .kb button:hover { background: #effbea; }
@@ -340,6 +346,28 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 .languages .emblem { width: 64px; height: 64px; }
 .languages b { display: block; }
 .languages small { color: var(--quiet); font-size: 14px; }
+
+/* Guida dei tasti e riga di comando. */
+.sheet { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 20px; border: 2px solid var(--edge); background: var(--paper); color: var(--ink); }
+.sheet::backdrop { background: rgb(11 16 12 / 0.6); }
+.sheet header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.sheet h2 { font-size: 20px; }
+.sheet table { width: 100%; border-collapse: collapse; }
+.sheet th { width: 1%; padding: 5px 20px 5px 0; text-align: left; white-space: nowrap; }
+.sheet td { padding: 5px 0; }
+.sheet kbd { display: inline-block; min-width: 28px; padding: 0 6px; background: var(--shade); font: inherit; font-weight: 700; text-align: center; }
+.sheet label { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 2px solid var(--edge); cursor: pointer; }
+.sheet input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--fill); }
+.command { width: min(720px, calc(100vw - 24px)); margin-bottom: 72px; padding: 0; }
+.command::backdrop { background: transparent; }
+.command ul { max-height: min(320px, 40dvh); overflow-y: auto; }
+.command li { padding: 4px 16px; cursor: pointer; }
+.command li:hover { background: var(--shade); }
+.command li[aria-selected="true"] { background: var(--fill); color: #fff; font-weight: 700; }
+.command [role="status"]:empty { display: none; }
+.command [role="status"] { margin: 0; padding: 8px 16px; }
+.prompt { display: flex; gap: 2px; padding: 10px 16px; border-top: 2px solid var(--edge); }
+.prompt input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; }
 
 /* Esclamazioni del pesce, nei dialetti. */
 .stage { position: relative; max-width: 560px; }
@@ -485,7 +513,7 @@ details .news { margin: 4px 0 24px; }
   .menu .group { display: flex; }
   .menu li a, .group > span { padding: 10px 14px; white-space: nowrap; }
   .group > span { padding-right: 4px; color: var(--quiet); }
-  .kb { display: none; }
+  .kb, .mode { display: none; }
   .languages ul { grid-template-columns: 1fr 1fr; }
   .languages { padding: 12px; }
   .languages ul { gap: 4px; }

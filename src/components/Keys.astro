@@ -1,0 +1,35 @@
+---
+// La guida dei tasti e la riga di comando. I tasti sono in src/lib/keymap.js.
+import type { Copy } from '../lib/languages';
+
+interface Props { t: Copy; /** Ci sono notizie in cui cercare. */ news: boolean }
+const { t, news } = Astro.props;
+const rows = [
+  [['j', 'k'], t.keysScroll],
+  [['d', 'u'], t.keysHalf],
+  [['gg', 'G'], t.keysEnds],
+  [['J', 'K', ']]', '[['], t.change],
+  [['H', 'L', 'gT', 'gt'], t.keysBranch],
+  ...(news ? [[['/'], t.newsSearch], [['n', 'N'], t.keysNews]] as const : []),
+  [[':'], t.keysCommand],
+  [['Esc'], t.keysLeave],
+  [['?'], t.keysHelp],
+] as const;
+---
+<dialog class="sheet help" aria-labelledby="help-title">
+  <header>
+    <h2 id="help-title" dir="auto">{t.keys}</h2>
+    <button class="tool shut" type="button" aria-label={t.close}>
+      <svg viewBox="0 0 7 7" width="21" height="21" aria-hidden="true"><path d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z" /></svg>
+    </button>
+  </header>
+  <table>
+    {rows.map(([keys, text]) => <tr><th scope="row" dir="ltr">{keys.map((key) => <><kbd>{key}</kbd>{' '}</>)}</th><td dir="auto">{text}</td></tr>)}
+  </table>
+  <label dir="auto"><input type="checkbox" checked />{t.keysOn}</label>
+</dialog>
+<dialog class="sheet command" aria-label={t.keysCommand}>
+  <ul id="commands" role="listbox" aria-label={t.keysCommand}></ul>
+  <p class="quiet" role="status"></p>
+  <div class="prompt" dir="ltr"><span aria-hidden="true">:</span><input type="text" role="combobox" aria-expanded="true" aria-controls="commands" aria-autocomplete="list" aria-label={t.keysCommand} autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" /></div>
+</dialog>

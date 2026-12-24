@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PixelText from './PixelText.astro';
 import Icon from './Icon.astro';
 import Languages from './Languages.astro';
+import Keys from './Keys.astro';
 import { platforms } from '../lib/contacts';
 import { copy, languages, path, type Code } from '../lib/languages';
 import { inSection, published, sections as topics } from '../lib/posts';
@@ -53,6 +54,7 @@ const current = (page: string) => (page === sub ? 'page' : undefined);
     <main class="det pane" tabindex="-1"><slot /></main>
 
     <footer class="keys">
+      <button class="mode" type="button" title={t.keys} aria-label={t.keys} data-search={news[0] && `${path(code)}${news[0].sub}`} hidden><b>NORMAL</b><i></i></button>
       <p class="kb"><button type="button" data-step="-1" aria-label={`↑ ${t.change}`}>↑</button> <button type="button" data-step="1" aria-label={`↓ ${t.change}`}>↓</button> {t.change}</p>
       <button class="tool theme" type="button" data-dark={t.dark} data-light={t.light} aria-label={t.dark}>
         <svg class="moon" viewBox="0 0 9 9" aria-hidden="true"><path d="M3 0h3v1h-3zM2 1h2v1h-2zM1 2h3v1h-3zM0 3h4v2h-4zM0 5h5v1h-5zM1 6h8v1h-8zM2 7h6v1h-6zM3 8h4v1h-4z" /></svg>
@@ -62,6 +64,7 @@ const current = (page: string) => (page === sub ? 'page' : undefined);
       <a href={cv}>{t.cv}</a>
       <a href={`${path(code)}#message`} class="write">{t.write}</a>
     </footer>
+    <Keys t={t} news={news.length > 0} />
   </div>
   <script>import '../lib/page';</script>
 </BaseLayout>

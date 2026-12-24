@@ -9,10 +9,10 @@ npm ci                  # dipendenze dal lockfile
 npm run dev             # http://localhost:4321, bozze visibili
 npm run build           # sito statico in dist/
 npm run preview         # serve dist/
-npm test                # prove dello script di Notion e della ricerca
+npm test                # prove dello script di Notion, della ricerca e dei tasti
 ```
 
-Le prove automatiche coprono lo script di Notion e la ricerca nelle notizie (`npm test`). Per il resto la prova è `npm run build`, poi la pagina guardata nel browser (computer e telefono, tema chiaro e scuro).
+Le prove automatiche coprono lo script di Notion, la ricerca nelle notizie e i tasti (`npm test`). Per il resto la prova è `npm run build`, poi la pagina guardata nel browser (computer e telefono, tema chiaro e scuro).
 
 ## Pubblicazione
 
@@ -36,7 +36,7 @@ Astro 5 statico, CSS semplice, nessun framework per l'interfaccia.
 | Post manuali, video, riferimenti | `src/content/posts/*.md` |
 | Nota sulla privacy | `src/pages/privacy.astro` |
 
-Script nel browser, in `src/lib/`: `page.ts` (indice, frecce, timeline), `fish.ts` (il pesce palla), `glitch.ts` (il nome e i titoli: un effetto diverso a ogni visita), `portrait.ts` (il ritratto che si spaventa), `gaze.ts` (il ritratto che segue il mouse, batte le palpebre, muove le sopracciglia, ogni tanto si addormenta e si agita quando il puntatore è vicino), `typing.ts` (la scrittura da terminale), `controls.ts` (tema, lingua, modulo), `news.ts` e `search.js` (la ricerca nelle notizie, che tollera errori di battitura). `rail.ts` disegna la timeline in build.
+Script nel browser, in `src/lib/`: `page.ts` (indice, frecce, timeline), `fish.ts` (il pesce palla), `glitch.ts` (il nome e i titoli: un effetto diverso a ogni visita), `portrait.ts` (il ritratto che si spaventa), `gaze.ts` (il ritratto che segue il mouse, batte le palpebre, muove le sopracciglia, ogni tanto si addormenta e si agita quando il puntatore è vicino), `typing.ts` (la scrittura da terminale), `controls.ts` (tema, lingua, modulo), `news.ts` e `search.js` (la ricerca nelle notizie, che tollera errori di battitura), `keys.ts` e `keymap.js` (i tasti in stile Neovim: un tasto nuovo entra in `keymap.js`, con la sua prova, e nella guida `Keys.astro`). `rail.ts` disegna la timeline in build.
 
 ## Regole
 
