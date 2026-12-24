@@ -70,7 +70,7 @@ export class Gaze {
 
   private draw(shut = false) {
     const closed = shut || 'asleep' in this.el.dataset;
-    const { x, y } = closed || this.calm.matches ? { x: 0, y: 0 } : this;
+    const { x, y } = closed || this.calm.matches ? { x: 0, y: 0 } : { x: this.x, y: this.y };
     // Le palpebre accompagnano lo sguardo; chiuse, coprono la pupilla.
     const lid = closed ? 2 : Math.min(y, 0) + this.lid;
     this.el.style.setProperty('--look', `translate(${x}px, ${y}px)`);
