@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mattiabestiaccia.github.io/sitemap-index.xml
+Sitemap: https://p1-10841.github.io/sitemap-index.xml

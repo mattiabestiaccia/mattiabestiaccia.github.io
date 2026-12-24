@@ -1,4 +1,4 @@
-# Journal — mattiabestiaccia.github.io
+# Journal — p1-10841.github.io
 
 Registro append-only delle decisioni di questo repository: le voci non si riscrivono né si cancellano. Le modifiche sostanziali (scope, architettura, capability, processo) richiedono una voce nello stesso commit.
 
