@@ -3,27 +3,28 @@ const decoded = Object.fromEntries(Object.entries(entities).map(([char, entity])
 export const escapeHtml = (text) => text.replace(/[&<>"'\n]/g, (char) => entities[char]);
 export const slug = (text) => text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-const escapes = /\\([!-/:-@[-`{-~])/;
+const escapedAngle = /(?<escaped>\\<)/;
 const backticks = /(?<!`)(?<ticks>`+)(?!`)(?<literal>[^\n]*?)(?<!`)\k<ticks>(?!`)/;
 const codeTag = /<code>(?<code>[^\n]*?)<\/code>/;
 const tag = /<(?<closing>\/?)(?<name>[a-z][\w-]*)(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>/;
-const fenceOpen = /^(?<fence>(?<marker>`{3,}|~{3,})(?![`~])[^`\n]*)$/;
+const fenceOpen = /^(?<fence>(?<indent>[ \t]*)(?<marker>`{3,}|~{3,})(?![`~])[^`\n]*)$/;
 const htmlBlock = /^(?:h[1-6]|callout|p|ol|ul|image)$/i;
 const voidTags = /^(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/i;
 const color = '(?: color="[\\w-]+")?';
 const imageHosts = /^(?:prod-files-secure\.s3\.us-west-2\.amazonaws\.com|(?:[^.]+\.)*(?:notion\.so|notion-static\.com|notionusercontent\.com))$/;
 const unknown = Symbol('unknown format');
 
-const withoutTracking = (text) => text.replace(/([?&])utm_source=chatgpt\.com(&|(?=[)>\s#"']|$))/g,
+const withoutTracking = (text) => text.replace(/([?&])utm_source=chatgpt\.com(&|(?=[)\]<>\s#"']|[.,;:!?…]+(?:[)\]<>\s"']|$)|$))/g,
   (_, before, after) => (after ? before : ''));
-const plain = (text) => text.replace(/<[^>]*>/g, '').replace(new RegExp(escapes.source, 'g'), '$1').replace(/\s+/g, ' ').trim();
-const comparable = (text) => plain(text).replace(/\.$/, '').toLowerCase();
+const decodeHtml = (html) => html.replace(/&(amp|lt|gt|quot|#39|#10);/g, (entity) => decoded[entity]);
+const textFromHtml = (html) => decodeHtml(html.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+const comparable = (text) => text.replace(/\s+/g, ' ').trim().replace(/\.$/, '').toLowerCase();
 const word = (text, term) => new RegExp(`(?<![\\p{L}\\p{N}])${term.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu').test(text);
 
 function* blocks(source) {
   const tokens = new RegExp([
-    fenceOpen.source, escapes.source, backticks.source, codeTag.source, tag.source,
-    /<!--[\s\S]*?(?:-->|(?![\s\S]))/.source,
+    fenceOpen.source, escapedAngle.source, backticks.source, codeTag.source, tag.source,
+    /(?<comment><!--[\s\S]*?(?:-->|(?![\s\S])))/.source,
     /(?<heading>^#{1,6}(?=[ \t]|$))|(?<newline>\n(?:[ \t]*\n)?)/.source,
   ].join('|'), 'gim');
   const containers = [];
@@ -32,7 +33,8 @@ function* blocks(source) {
   let callout = false;
 
   for (let token; (token = tokens.exec(source));) {
-    const { fence, marker, name, closing, heading, newline } = token.groups;
+    const { fence, indent, marker, name, closing, heading, newline, comment } = token.groups;
+    if (comment && !comment.endsWith('-->')) throw unknown;
     const atLineStart = token.index === 0 || source[token.index - 1] === '\n';
     const root = !containers.length && (heading || (name && !closing && atLineStart && htmlBlock.test(name)));
 
@@ -43,14 +45,17 @@ function* blocks(source) {
       callout = name?.toLowerCase() === 'callout';
     }
     if (fence) {
-      const end = new RegExp(`^ {0,3}${marker[0]}{${marker.length},}[ \\t]*$`, 'gm');
+      const end = new RegExp(`^${indent} {0,3}${marker[0]}{${marker.length},}[ \\t]*$`, 'gm');
       end.lastIndex = tokens.lastIndex + 1;
       const close = end.exec(source);
-      tokens.lastIndex = close ? end.lastIndex : source.length;
+      if (!close) throw unknown;
+      const lines = source.slice(tokens.lastIndex + 1, close.index).replace(/\n$/, '').split('\n');
+      if (indent && lines.some((line) => line.trim() && !line.startsWith(indent))) throw unknown;
+      tokens.lastIndex = end.lastIndex;
       if (!containers.length) {
         const raw = source.slice(start, tokens.lastIndex);
-        const code = close && source.slice(start + fence.length + 1, close.index).replace(/\n$/, '');
-        yield { raw, code, broken: !close };
+        const code = lines.map((line) => line.startsWith(indent) ? line.slice(indent.length) : line).join('\n');
+        yield { raw, code };
         start = tokens.lastIndex;
         standalone = false;
       }
@@ -71,11 +76,12 @@ function* blocks(source) {
       standalone = false;
     }
   }
-  if (start < source.length) yield { raw: source.slice(start).trimEnd(), broken: Boolean(containers.length) };
+  if (containers.length) throw unknown;
+  if (start < source.length) yield { raw: source.slice(start).trimEnd() };
 }
 
 function httpUrl(address) {
-  const unwrapped = address.replace(/^<|>$/g, '').replace(/\\([()])/g, '$1');
+  const unwrapped = address.replace(/^<|>$/g, '');
   if (!/^https?:\/\//i.test(unwrapped)) return null;
   try {
     return new URL(unwrapped);
@@ -86,37 +92,32 @@ function httpUrl(address) {
 
 function inlineHtml(source) {
   const tokens = new RegExp([
-    /\\(?<escaped>[!-/:-@[-`{-~])/.source, backticks.source, codeTag.source,
+    escapedAngle.source, backticks.source, codeTag.source,
     /<(?<break>br)\s*\/?>|<(?<close>\/?)(?<style>b|i|s|u)>/.source,
-    /(?<em>\*\*?)(?!\*)(?<marked>[^*\n]+)\k<em>(?!\*)/.source,
-    /\[(?<label>(?:\\.|[^\[\]\\\n])*)\]\((?<target><[^<>\n]+>|(?:\\[()]|[^\s<>\\()]|\([^\s<>\\()]*\))+)(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'))?\)/.source,
+    /\[(?<label>[^\[\]\n]*)\]\((?<target><[^<>\n]+>|(?:[^\s<>\\()]|\([^\s<>\\()]*\))+)(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'))?\)/.source,
   ].join('|'), 'g');
   const tags = [];
   let html = '';
   let offset = 0;
   const literalHtml = (text) => {
-    if (/[<`*]|!\[|\](?:\(|\[)/.test(text)) throw unknown;
+    if (/[<`]|!\[|\[\^|\](?:\(|\[)/.test(text)) throw unknown;
     return escapeHtml(text);
   };
 
   for (const token of source.matchAll(tokens)) {
-    const { escaped, literal, code, break: lineBreak, close, style, em, marked, label, target } = token.groups;
+    const { escaped, literal, code, break: lineBreak, close, style, label, target } = token.groups;
     const gap = source.slice(offset, token.index);
-    if (target && gap.endsWith('!')) throw unknown;
+    if (target && (gap.endsWith('!') || label.startsWith('^'))) throw unknown;
     html += literalHtml(gap);
     offset = token.index + token[0].length;
-    if (escaped) html += escapeHtml(escaped);
+    if (escaped) html += '&lt;';
     else if (literal !== undefined || code !== undefined) {
-      const text = literal ?? code.replace(new RegExp(escapes.source, 'g'), '$1');
-      html += `<code>${escapeHtml(text)}</code>`;
+      html += `<code>${escapeHtml(literal ?? code)}</code>`;
     } else if (lineBreak) html += '<br>';
     else if (style) {
       if (!close) tags.push(style);
       else if (tags.pop() !== style) throw unknown;
       html += `<${close}${style}>`;
-    } else if (em) {
-      const element = em.length === 2 ? 'b' : 'i';
-      html += `<${element}>${inlineHtml(marked)}</${element}>`;
     } else {
       const url = httpUrl(withoutTracking(target));
       if (!url) throw unknown;
@@ -153,15 +154,33 @@ function prose(raw) {
     lines = entries.map((entry) => entry[3]);
   }
   const content = lines.map((line) => {
-    if (/^[ \t]*(?:#{1,6}(?=\s|$)|>|[-*+]\s|\d+\.\s|\[[^\]\n]+\]:|[-=]+\s*$)/m.test(line) ||
+    if (/^[ \t]*(?:#{1,6}(?=\s|$)|[>|]|[-*+]\s|\d+\.\s|\[[ xX]\](?=\s|$)|\[[^\]\n]+\]:|\$\$(?:[ \t]*$|[^\n]*\$\$[ \t]*$)|[-=]+\s*$)/m.test(line) ||
         /^(?: {4}|\t)\S/m.test(line)) throw unknown;
     return inlineHtml(line);
   });
   return list ? `<${list}><li>${content.join('</li><li>')}</li></${list}>` : `<p>${content[0]}</p>`;
 }
 
+export function renderBody(blocks, copied) {
+  const kept = [];
+  let limit = 0;
+  for (let index = blocks.length - 1; index >= 0; index--) {
+    const block = blocks[index];
+    const { level, image } = block;
+    const html = copied && image !== undefined ? copied[image] : block.html;
+    if (!html) continue;
+    if (!level || level < limit) kept.push(html);
+    limit = level ? Math.min(level, limit) : Infinity;
+  }
+  return kept.reverse().join('\n');
+}
+
 export function publicText(markdown, title, { keep, drop, hold }, id = '') {
-  const privateText = (text) => hold.some((term) => word(withoutTracking(text), term) || word(withoutTracking(plain(text)), term));
+  const privateText = (text) => {
+    const raw = withoutTracking(decodeHtml(text));
+    const visible = withoutTracking(textFromHtml(text));
+    return hold.some((term) => word(raw, term) || word(visible, term));
+  };
   const stopped = (held) => ({ body: '', images: [], held });
   const heldPrivate = () => stopped('names a private term');
   if (privateText(title) || privateText(id) || privateText(slug(id))) return heldPrivate();
@@ -172,16 +191,17 @@ export function publicText(markdown, title, { keep, drop, hold }, id = '') {
   let parent = false;
   let closed = Infinity;
   try {
-    for (const { raw, code, broken } of blocks(markdown.replace(/\r\n?/g, '\n').replace(/\0/g, ''))) {
+    for (const { raw, code } of blocks(markdown.replace(/\r\n?/g, '\n').replace(/\0/g, ''))) {
       if (!raw) continue;
       const atx = raw.match(/^(#{1,6})(?:[ \t]+([^\n]*))?$/);
       const tagged = raw.match(new RegExp(`^<h([1-6])${color}>([\\s\\S]*?)</h\\1>$`));
-      if (!broken && code === undefined && (atx || tagged)) {
+      if (code === undefined && (atx || tagged)) {
         const level = atx ? atx[1].length : Number(tagged[1]);
         const label = (tagged?.[2] ?? atx?.[2] ?? '').trim().replace(/[ \t]+#+[ \t]*$/, '');
-        const listed = keep.some((name) => comparable(name) === comparable(label));
+        const headingText = textFromHtml(label);
+        const listed = keep.some((name) => comparable(name) === comparable(headingText));
         if (level <= closed) closed = Infinity;
-        open = level < closed && (listed || (level > 2 && parent && /^\d{4}-\d{2}-\d{2}\b/.test(plain(label))));
+        open = level < closed && (listed || (level > 2 && parent && /^\d{4}-\d{2}-\d{2}\b/.test(headingText)));
         if (level < 3) parent = open;
         if (!open) closed = Math.min(closed, level);
         if (open) {
@@ -193,7 +213,7 @@ export function publicText(markdown, title, { keep, drop, hold }, id = '') {
         }
         continue;
       }
-      if (!open || (!broken && drop.some((label) => plain(raw).includes(label)))) continue;
+      if (!open || drop.some((label) => textFromHtml(raw).includes(label))) continue;
 
       const picture = code === undefined && image(raw);
       const url = picture && httpUrl(picture.address);
@@ -201,26 +221,24 @@ export function publicText(markdown, title, { keep, drop, hold }, id = '') {
       const signed = copy && (url.searchParams.has('X-Amz-Signature') || url.searchParams.has('signature'));
       const candidate = signed ? raw.slice(0, picture.range[0]) + raw.slice(picture.range[1]) : raw;
       if (privateText(candidate)) return heldPrivate();
-      if (broken || (picture && !copy)) throw unknown;
+      if (picture && !copy) throw unknown;
       if (picture) {
         const caption = inlineHtml(picture.alt);
         if (privateText(caption)) return heldPrivate();
-        const alt = plain(caption)
-          .replace(/&(amp|lt|gt|quot|#39|#10);/g, (entity) => decoded[entity])
-          .replace(/\s+/g, ' ').trim();
-        out.push({ html: `\0I${images.length}\0` });
-        images.push({ url: url.href, alt });
+        out.push({ image: images.length, html: `\0I${images.length}\0` });
+        images.push({ url: url.href, alt: textFromHtml(caption) });
       } else {
+        if (code === undefined && (raw === '---' || new RegExp(`^<p${color}[ \\t]*/>$`).test(raw))) continue;
         const html = code === undefined ? prose(raw) : `<pre><code>${escapeHtml(code)}</code></pre>`;
         if (privateText(html)) return heldPrivate();
-        if (code !== undefined || comparable(html) !== comparable(title)) out.push({ html });
+        const visible = textFromHtml(html);
+        if (visible && (code !== undefined || comparable(visible) !== comparable(title))) out.push({ html });
       }
     }
   } catch (error) {
     if (error === unknown) return stopped('uses a format the site does not know');
     throw error;
   }
-  const body = out.filter(({ level }, index) => !level || (out[index + 1] && !(out[index + 1].level <= level)))
-    .map(({ html }) => html).join('\n');
-  return body ? { body, images, held: null } : stopped('has no public section');
+  const body = renderBody(out);
+  return body ? { body, images, blocks: out, held: null } : stopped('has no public section');
 }

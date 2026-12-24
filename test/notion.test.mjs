@@ -52,7 +52,10 @@ test('una notizia che nomina Mattia o una chat si ferma', () => {
     '[Conversazione](https://chat.openai.com/c/1)',
     '[Conversazione](https://%63laude.ai/chat/1)',
     '[Conversazione](https://claude.ai/share/1)',
+    '[Conversazione](https://claude.ai/project/1)',
     '[Conversazione](https://gemini.google.com/share/1)',
+    '[Conversazione](https://gemini.google.com/app/abc)',
+    '[Conversazione](https://g.co/gemini/share/1)',
     '[Pagina](https://workspace.notion.site/x)',
     '![Fonte [Chat](https://chatgpt.com/c/1)](https://prod-files-secure.s3.us-west-2.amazonaws.com/a.png)',
     '![Pagina](https://www.notion.so/p/x)',
@@ -63,6 +66,27 @@ test('una notizia che nomina Mattia o una chat si ferma', () => {
   assert.match(publicText('# Cosa cambia\nTesto.', 'Di Bruscia', section).held, /private/);
   assert.match(publicText('# Altro\nTesto.', 'T', section).held, /no public/);
   assert.equal(publicText('# Cosa cambia\nBruschetta.', 'T', section).held, null);
+  assert.equal(publicText('# Cosa cambia\n[Prodotto](https://claude.ai/code)', 'T', section).held, null);
+});
+
+test('il tracciamento di un indirizzo pubblico non ferma la notizia', () => {
+  const { body, held } = publicText([
+    '# Cosa cambia',
+    '[https://e.com/a?utm_source=chatgpt.com](https://e.com/a?utm_source=chatgpt.com)',
+    'Vedi https://e.com/a?utm_source=chatgpt.com.',
+    'Vedi https://e.com/a?x=1&utm_source=chatgpt.com ora.',
+  ].join('\n\n'), 'T', section);
+  assert.equal(held, null);
+  assert.match(body, /<a href="https:\/\/e\.com\/a">/);
+  assert.match(publicText('# Cosa cambia\n[Vai](https://chatgpt.com/c/1?utm_source=chatgpt.com)', 'T', section).held, /private/);
+});
+
+test('il testo visibile del titolo non si ripete nel corpo', () => {
+  const { body, held } = publicText([
+    '# Cosa cambia', '<b>L\'aggiornamento di Q&A: "a \\< b".</b>', 'Dettagli.',
+  ].join('\n\n'), 'L\'aggiornamento di Q&A: "a < b"', section);
+  assert.equal(held, null);
+  assert.equal(body, '<h2>Cosa cambia</h2>\n<p>Dettagli.</p>');
 });
 
 test('i contenitori esclusi non pubblicano il contenuto né cambiano sezione', () => {
@@ -93,6 +117,12 @@ test('i formati sconosciuti fermano la voce senza perdere testo in silenzio', ()
     'Note interne\n---\nPrivato.',
     '<quote color="red">Aggiorna subito.</quote>',
     '<table header-row="true"><tr><td>Versione</td></tr></table>',
+    '| Prodotto | Versione |\n| --- | --- |\n| Foo | 1.2 |',
+    '- [ ] Da verificare',
+    '- [x] Verificato',
+    '<ul><li>[x] Verificato</li></ul>',
+    '$$\nx + y\n$$',
+    'Fonte [^https://example.com/doc].',
     'Scade il <date start="2026-12-31" /> per tutti.',
     'Usa <nome utente> qui.',
     '<b>Testo mai chiuso.',
@@ -106,7 +136,7 @@ test('i formati sconosciuti fermano la voce senza perdere testo in silenzio', ()
 
 test('paragrafi colorati ed elenchi usano solo i tag di uscita previsti', () => {
   const source = [
-    '# Cosa cambia', '<p color="red">Aggiorna **subito** e usa *un riavvio*.<br>Verifica & conferma.</p>',
+    '# Cosa cambia', '<p color="red">Aggiorna <b>subito</b> e usa <i>un riavvio</i>.<br>Verifica & conferma.</p>',
     '<ul>\n<li color="blue">Primo</li>\n<li><u>Secondo</u></li>\n</ul>',
     '1. Uno\n2. [Due](https://example.org/a(b))',
   ].join('\n\n');
@@ -116,6 +146,16 @@ test('paragrafi colorati ed elenchi usano solo i tag di uscita previsti', () => 
     '<h2>Cosa cambia</h2>', '<p>Aggiorna <b>subito</b> e usa <i>un riavvio</i>.<br>Verifica &amp; conferma.</p>',
     '<ul><li>Primo</li><li><u>Secondo</u></li></ul>', '<ol><li>Uno</li><li><a href="https://example.org/a(b)">Due</a></li></ol>',
   ].join('\n'));
+});
+
+test('paragrafi vuoti e divisori isolati non aggiungono contenuto', () => {
+  const source = '# Cosa cambia\nPrima.\n<p />\n<p color="red" />\n\n---\n\n<p> </p>\n\n## Altro\nPrivato.';
+  assert.equal(publicText(source, 'T', section).body, '<h2>Cosa cambia</h2>\n<p>Prima.</p>');
+  const empty = '## Aggiornamenti e fonti\n### 2026-12-10\nEsito: y';
+  assert.deepEqual(publicText(empty, 'T', section), { body: '', images: [], held: 'has no public section' });
+  assert.equal(publicText(`${empty}\n## Cosa cambia\nTesto.`, 'T', section).body, '<h2>Cosa cambia</h2>\n<p>Testo.</p>');
+  assert.equal(publicText('## Aggiornamenti e fonti\n### Bollettini e documentazione\n#### 2026-12-10\nTesto.', 'T', section).body,
+    '<h2>Aggiornamenti e fonti</h2>\n<h3>Bollettini e documentazione</h3>\n<h3>2026-12-10</h3>\n<p>Testo.</p>');
 });
 
 test('il codice resta letterale e un recinto escluso si scarta per intero', () => {
@@ -134,6 +174,22 @@ test('il codice resta letterale e un recinto escluso si scarta per intero', () =
   assert.match(publicText('# Cosa cambia\n\n```txt\nBruscia\n```', 'T', section).held, /private/);
 });
 
+test('il codice rientrato non inghiotte la sezione successiva e i blocchi aperti fermano la voce', () => {
+  const before = '# Cosa cambia\nUno.\n## Controllo difensivo';
+  const after = '## Aggiornamenti e fonti\nDue.';
+  for (const indent of ['   ', '\t']) {
+    const code = ['```sh', 'kill <pid>', '```'].map((line) => indent + line).join('\n');
+    assert.equal(publicText(`${before}\n- Voce\n${code}\n${after}`, 'T', section).body,
+      '<h2>Cosa cambia</h2>\n<p>Uno.</p>\n<h2>Aggiornamenti e fonti</h2>\n<p>Due.</p>');
+    assert.equal(publicText(`# Cosa cambia\n${code}`, 'T', section).body,
+      '<h2>Cosa cambia</h2>\n<pre><code>kill &lt;pid&gt;</code></pre>');
+  }
+  for (const raw of ['<toggle>Testo interno.', '<!-- commento aperto', '```txt', '   ~~~txt']) {
+    assert.deepEqual(publicText(`${before}\n${raw}\n${after}`, 'T', section),
+      { body: '', images: [], held: 'uses a format the site does not know' }, raw);
+  }
+});
+
 test('il testo non porta codice attivo', () => {
   for (const raw of [
     '<script>esempio</script>', '<img src=x onerror=esempio>', '<b onclick="x()">t</b>',
@@ -146,8 +202,9 @@ test('il testo non porta codice attivo', () => {
     assert.deepEqual(publicText(`# Cosa cambia\n\n${raw}`, 'T', section),
       { body: '', images: [], held: 'uses a format the site does not know' }, raw);
   }
-  assert.equal(publicText('# Cosa cambia\nC:\\\\`x` e <code>\\<b></code>.', 'T', section).body,
-    '<h2>Cosa cambia</h2>\n<p>C:\\<code>x</code> e <code>&lt;b&gt;</code>.</p>');
+  const literal = 'Versioni 8.* e 9.*; anche 10.*. <code>\\\\10.0.0.1\\share</code> <code>C:\\.ssh</code> <code>^\\d+\\.\\d+$</code> `C:\\.ssh` e \\<b>.';
+  assert.equal(publicText(`# Cosa cambia\n${literal}`, 'T', section).body,
+    '<h2>Cosa cambia</h2>\n<p>Versioni 8.* e 9.*; anche 10.*. <code>\\\\10.0.0.1\\share</code> <code>C:\\.ssh</code> <code>^\\d+\\.\\d+$</code> <code>C:\\.ssh</code> e &lt;b&gt;.</p>');
 });
 
 const imageHost = 'https://prod-files-secure.s3.us-west-2.amazonaws.com';
@@ -155,8 +212,9 @@ const texts = {
   p1: [
     '# Cosa cambia', 'Testo.',
     '![Fonte: [BC](https://bc.example/x)](' + imageHost + '/a.png?X-Amz-Signature=1 "Titolo")',
-    '<image source="' + imageHost + '/a.png?X-Amz-Signature=2">Figura [1] & "due"</image>',
-    '![Figura \\[2\\]](<https://file.notion.so/a.png?signature=3>)',
+    '<image source="' + imageHost + '/a.png?X-Amz-Signature=2">Figura [1] & "C:\\.ssh"</image>',
+    '![Figura [2]](<https://file.notion.so/a.png?signature=3>)',
+    '## Aggiornamenti e fonti', '### 2026-12-16',
     '![Non disponibile](' + imageHost + '/missing.png)',
   ].join('\n\n'),
   p2: '# Cosa cambia\nIl Pixel di Brus.',
@@ -164,6 +222,7 @@ const texts = {
   p4: '# Cosa cambia\n![Fig](https://tracker.example/a.png "t")',
   p5: '# Cosa cambia\n![Figura \\[4\\]](https://bucket-altrui.s3.amazonaws.com/a.png)',
   p6: '# Cosa cambia\n!<span></span>[Hotlink](https://tracker.example/a.png)',
+  p7: '# Cosa cambia\n![Non disponibile](' + imageHost + '/missing.png)',
 };
 const fake = `
 const page = (id, title, name) => ({ id, properties: { Titolo: { title: [{ plain_text: title }] }, 'Data notizia': { date: { start: '2026-12-16' } }, 'ID notizia': { rich_text: [{ plain_text: name }] } } });
@@ -183,6 +242,7 @@ globalThis.fetch = async (url, options = {}) => {
     const later = [
       page('p2', 'Due', 'CVE-2'), page('p3', 'Tre', 'pixel-brus-1'),
       page('p4', 'Quattro', 'CVE-4'), page('p5', 'Cinque', 'CVE-5'), page('p6', 'Sei', 'CVE-6'),
+      page('p7', 'Sette', 'CVE-7'),
     ];
     return Response.json(body.start_cursor
       ? { results: later, has_more: false }
@@ -208,7 +268,7 @@ test('lo script scrive i post e ferma quelli privati senza dirne il testo', asyn
   assert.equal(await readFile(join(folder, 'cve-2026-1.md'), 'utf8'), [
     '---\ntitle: "Uno: \\"prova\\""\ndate: 2026-12-16\nlang: it\n---\n', '<h2>Cosa cambia</h2>', '<p>Testo.</p>',
     '<img src="/notion/cyber-news-cve-2026-1-1.png" alt="Fonte: BC">',
-    '<img src="/notion/cyber-news-cve-2026-1-2.png" alt="Figura [1] &amp; &quot;due&quot;">',
+    '<img src="/notion/cyber-news-cve-2026-1-2.png" alt="Figura [1] &amp; &quot;C:\\.ssh&quot;">',
     '<img src="/notion/cyber-news-cve-2026-1-3.png" alt="Figura [2]">', '',
   ].join('\n'));
   await access(join(cwd, 'public/notion/cyber-news-cve-2026-1-1.png'));
@@ -221,6 +281,7 @@ test('lo script scrive i post e ferma quelli privati senza dirne il testo', asyn
     assert.match(stdout, new RegExp(`page ${id} uses a format the site does not know`));
   }
   assert.match(stdout, /page p1 has an image that could not be copied/);
+  assert.match(stdout, /page p7 has no public section/);
   assert.doesNotMatch(stdout, /Pixel|Due|Tre|Quattro|Cinque|Sei|pixel-brus-1|Signature|tracker\.example/);
 });
 
