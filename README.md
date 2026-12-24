@@ -6,7 +6,7 @@ Static site built with Astro 5 and plain CSS. No UI framework, no analytics.
 
 ```sh
 npm ci
-npm run dev                 # http://localhost:4321, drafts visible
+npm run dev                 # http://localhost:4321, the only mode that shows drafts
 npm run build               # static site in dist/
 npm run preview             # serves dist/
 ```
