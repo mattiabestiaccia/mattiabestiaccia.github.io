@@ -89,6 +89,11 @@ test('i riferimenti privati codificati si fermano anche con sequenze malformate'
   assert.equal(publicText('# Cosa cambia\nEsempio non privato: %FF%xx.', 'T', section).held, null);
 });
 
+test('un riferimento privato sotto moltissimi livelli di codifica ferma solo la sua voce', () => {
+  const address = `https://example.com/?next=%${'25'.repeat(30_000)}63hatgpt.com/c/1`;
+  assert.match(publicText(`# Cosa cambia\n[Conversazione](${address})`, 'T', section).held, /private/);
+});
+
 test('il filtro scarta le etichette anche dopo un segno di minore letterale', () => {
   for (const raw of [
     '- Versioni \\< 4.1 esposte\n- Esito: riservato, <b>telefono</b> aggiornato',

@@ -21,8 +21,9 @@ const decodeOnce = (text) => text.replace(/(?:%[\da-f]{2})+/gi,
   (bytes) => Buffer.from(bytes.replace(/%/g, ''), 'hex').toString('utf8'));
 // Un indirizzo può essere codificato più volte: si decodifica finché cambia.
 const decodePercent = (text) => {
-  const next = decodeOnce(text);
-  return next === text ? text : decodePercent(next);
+  let current = text;
+  for (let next; (next = decodeOnce(current)) !== current;) current = next;
+  return current;
 };
 const textFromHtml = (html) => decodeHtml(html.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
 const comparable = (text) => text.replace(/\s+/g, ' ').trim().replace(/\.$/, '').toLowerCase();
