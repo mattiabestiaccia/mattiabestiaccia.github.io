@@ -1,0 +1,7 @@
+---
+import Guides from '../../components/Guides.astro';
+import { everyLanguage } from '../../lib/languages';
+
+export const getStaticPaths = () => everyLanguage.map(({ lang, code }) => ({ params: { lang }, props: { code } }));
+---
+<Guides code={Astro.props.code} />

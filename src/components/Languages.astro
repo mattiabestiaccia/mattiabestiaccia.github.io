@@ -3,8 +3,8 @@ import Icon from './Icon.astro';
 import emblems from '../data/emblems.json';
 import { copy, languages, path, type Code } from '../lib/languages';
 
-interface Props { code: Code }
-const { code } = Astro.props;
+interface Props { code: Code; sub: string }
+const { code, sub } = Astro.props;
 const t = copy[code];
 const codes = Object.keys(languages) as Code[];
 ---
@@ -24,7 +24,7 @@ const codes = Object.keys(languages) as Code[];
   <ul>
     {codes.map((key) => (
       <li>
-        <a href={path(key)} lang={languages[key].tag} aria-current={key === code ? 'page' : undefined}>
+        <a href={`${path(key)}${sub}`} lang={languages[key].tag} aria-current={key === code ? 'page' : undefined}>
           <svg class="emblem" viewBox="0 0 16 16" aria-hidden="true" set:html={emblems[key]} />
           <span dir="auto"><b>{languages[key].name}</b><small>{copy[key].shouts[0]}</small></span>
         </a>

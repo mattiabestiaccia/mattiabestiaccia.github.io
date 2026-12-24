@@ -1,0 +1,67 @@
+---
+// Cornice condivisa dalla pagina principale e dagli approfondimenti.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PixelText from './PixelText.astro';
+import Icon from './Icon.astro';
+import Languages from './Languages.astro';
+import { platforms } from '../lib/contacts';
+import { copy, languages, path, type Code } from '../lib/languages';
+import { inSection, published, sections as topics } from '../lib/posts';
+import site from '../data/site.json';
+import portrait from '../assets/portrait.svg?raw';
+
+/** `sub` è l'indirizzo della pagina dopo la lingua, vuoto per la pagina principale. */
+interface Props { code: Code; title: string; description: string; sub?: string }
+const { code, title, description, sub = '' } = Astro.props;
+const t = copy[code];
+const cv = '/CV-Mattia-Bruscia-EN.pdf';
+const sections = ['about', 'method', 'skills', 'projects', 'work', 'papers', 'study', 'posts'] as const;
+const all = await published();
+const news = topics.filter(({ slug }) => inSection(all, slug).length).map(({ topic, topicName }) => ({ sub: `news/${topic}/`, name: topicName }));
+const guides = 'guides/';
+const current = (page: string) => (page === sub ? 'page' : undefined);
+---
+<BaseLayout title={title} description={description} code={code} sub={sub}>
+  <div class="app" data-shouts={JSON.stringify(languages[code].dialect ? t.shouts : [])}>
+    <header class="id pane">
+      <h1><span class="sr">Mattia Bruscia</span><span class="ink" aria-hidden="true"><span><PixelText text="Mattia" /><PixelText text="Bruscia" /></span></span></h1>
+      <p class="role">{site.role}</p>
+      <ul class="nets" aria-label={t.contact}>
+        {platforms.slice(0, 4).map(({ icon, name, url }) => <li><a href={url} aria-label={name} title={name}><Icon name={icon} /></a></li>)}
+      </ul>
+      <Fragment set:html={portrait} />
+    </header>
+
+    <nav class="menu pane" aria-label={t.change}>
+      <div class:list={['area', { on: !sub }]}>
+        <a class="branch" href={path(code)}>Mattia</a>
+        <ul>{sections.map((id) => <li><a href={`${path(code)}#${id}`} data-section={sub ? undefined : id}>{t[id]}</a></li>)}</ul>
+      </div>
+      <div class:list={['area', { on: sub }]}>
+        <a class="branch" href={`${path(code)}${news[0]?.sub ?? guides}`}>{t.deep}</a>
+        <ul>
+          {news.length > 0 && (
+            <li class="group"><span>{t.news}</span>
+              <ul>{news.map((page) => <li><a href={`${path(code)}${page.sub}`} aria-current={current(page.sub)}>{page.name}</a></li>)}</ul>
+            </li>
+          )}
+          <li><a href={`${path(code)}${guides}`} aria-current={current(guides)}>{t.guides}</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <main class="det pane" tabindex="-1"><slot /></main>
+
+    <footer class="keys">
+      <p class="kb"><button type="button" data-step="-1" aria-label={`↑ ${t.change}`}>↑</button> <button type="button" data-step="1" aria-label={`↓ ${t.change}`}>↓</button> {t.change}</p>
+      <button class="tool theme" type="button" data-dark={t.dark} data-light={t.light} aria-label={t.dark}>
+        <svg class="moon" viewBox="0 0 9 9" aria-hidden="true"><path d="M3 0h3v1h-3zM2 1h2v1h-2zM1 2h3v1h-3zM0 3h4v2h-4zM0 5h5v1h-5zM1 6h8v1h-8zM2 7h6v1h-6zM3 8h4v1h-4z" /></svg>
+        <svg class="sun" viewBox="0 0 9 9" aria-hidden="true"><path d="M4 0h1v1h-1zM1 1h1v1h-1zM7 1h1v1h-1zM3 2h3v1h-3zM2 3h5v3h-5zM0 4h1v1h-1zM8 4h1v1h-1zM3 6h3v1h-3zM1 7h1v1h-1zM7 7h1v1h-1zM4 8h1v1h-1z" /></svg>
+      </button>
+      <Languages code={code} sub={sub} />
+      <a href={cv}>{t.cv}</a>
+      <a href={`${path(code)}#message`} class="write">{t.write}</a>
+    </footer>
+  </div>
+  <script>import '../lib/page';</script>
+</BaseLayout>

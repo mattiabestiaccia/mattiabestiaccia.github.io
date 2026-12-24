@@ -4,7 +4,13 @@ Personal site of Mattia Bruscia, agentic engineer: <https://p1-10841.github.io>.
 
 Static site built with Astro 5 and plain CSS. No UI framework, no analytics.
 
-Cyber news features security updates collected, written and published by an agent. When news is available, every language version of the home page shows the latest five entries (or fewer if available) in Italian and links to the [archive](https://p1-10841.github.io/posts/cyber-news/).
+The site index has two branches. **Mattia** leads to the home page, where the timeline ends at **Study**, and **Deep dives** contains news by topic and **Guides and tutorials**.
+
+When published stories are available, **Deep dives → News → Cybersecurity** opens *Falle e toppe*, with security updates in Italian collected, written and published by an agent. The page opens on the latest day with stories, each with a title and a summary if available.
+
+Open earlier days individually to see their stories. Each displayed story has a node on the timeline.
+
+Search across all days by title, summary or article text. Search tolerates typos and requires JavaScript. [Cybersecurity news](https://p1-10841.github.io/news/cybersecurity/)
 
 ```sh
 npm ci

@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { copy, path, type Code } from '../../lib/languages';
 import { published, sectionOf } from '../../lib/posts';
 
 export async function getStaticPaths() {
@@ -10,12 +11,18 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 const section = sectionOf(post);
+const back = section
+  ? { href: `${path(section.lang as Code)}news/${section.topic}/`, label: section.title }
+  : post.data.kind === 'guide'
+    ? { href: '/guides/', label: copy.en.guides }
+    : { href: '/#posts', label: 'Mattia Bruscia' };
 ---
 <BaseLayout title={`${post.data.title}, Mattia Bruscia`} description={post.data.summary ?? post.data.title}>
   <main class="post" lang={post.data.lang}>
-    <a href={section ? `/posts/${section.slug}/` : '/#posts'}>← {section?.title ?? 'Mattia Bruscia'}</a>
+    <a href={back.href}>← {back.label}</a>
     <h1>{post.data.title}</h1>
     <p class="quiet"><time datetime={post.data.date.toISOString().slice(0, 10)}>{post.data.date.toISOString().slice(0, 10)}</time></p>
     <div class="text"><Content /></div>
+    {section && <p class="quiet">{section.byline}</p>}
   </main>
 </BaseLayout>

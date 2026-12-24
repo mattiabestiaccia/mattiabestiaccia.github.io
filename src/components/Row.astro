@@ -2,10 +2,10 @@
 // Una riga della pagina: a sinistra il contenuto, a destra il suo tratto di timeline.
 import type { Cell } from '../lib/rail';
 
-interface Props { cell: Cell; when?: string }
-const { cell, when } = Astro.props;
+interface Props { cell: Cell; when?: string; kind?: string }
+const { cell, when, kind } = Astro.props;
 ---
-<div class="row">
+<div class:list={['row', kind]}>
   <div class="body">
     <slot />
     {when && <p class="when">{when}</p>}

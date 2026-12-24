@@ -42,8 +42,9 @@ dialog.addEventListener('click', (event) => {
   }
 });
 
-const form = document.querySelector<HTMLFormElement>('.note')!;
-form.addEventListener('submit', async (event) => {
+// Il modulo sta solo nella pagina principale.
+const form = document.querySelector<HTMLFormElement>('.note');
+form?.addEventListener('submit', async (event) => {
   event.preventDefault();
   const button = form.querySelector('button')!;
   const result = form.querySelector<HTMLElement>('.result')!;

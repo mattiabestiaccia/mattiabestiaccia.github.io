@@ -72,7 +72,10 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
 .io { position: absolute; right: 0; bottom: 0; width: 156px; }
 
 .menu { padding: 8px 0; overflow: auto; }
-.menu a { display: block; padding: 4px 20px; text-decoration: none; }
+.menu a, .group > span { display: block; padding-block: 4px; padding-inline: 36px 20px; text-decoration: none; }
+.menu .branch { padding-inline-start: 20px; font-weight: 700; color: var(--violet); }
+.area + .area { margin-top: 10px; padding-top: 10px; border-top: 2px solid var(--edge); }
+.group li a { padding-inline-start: 52px; }
 .menu a:focus-visible { outline-offset: -5px; }
 .menu a:hover { background: var(--leaf-hover); }
 .menu a[aria-current] { background: var(--fill); color: #fff; font-weight: 700; }
@@ -87,10 +90,13 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
 .contacts a { display: flex; align-items: center; gap: 12px; min-height: 40px; text-decoration: none; }
 .contacts span { border-bottom: 2px solid currentColor; overflow-wrap: anywhere; }
 
-/* Contenuti in una pagina sola, con la colonna della timeline a destra. */
-.det { grid-area: 1 / 2 / 3; min-height: 0; padding: 0; overflow: auto; background: var(--paper); }
+/* Riquadro dei contenuti. La timeline occupa la colonna a destra dove presente. */
+.det { position: relative; grid-area: 1 / 2 / 3; min-height: 0; padding: 0; overflow: auto; background: var(--paper); }
 .det:focus { outline: 0; }
-.flow { --rail: 316px; --trunk: 40px; --fish: 68px; --head: 72px; position: relative; min-height: 100%; }
+.flow { --rail: 316px; --trunk: 40px; --fish: 68px; --head: 72px; position: relative; }
+.flow:not(:has(+ section)) { min-height: 100%; }
+/* Dopo gli studi la timeline è finita: ciò che segue occupa tutta la larghezza. */
+.flow + section { padding-bottom: 24px; border-top: 2px solid var(--edge); }
 .flow::before {
   content: "";
   position: absolute;
@@ -106,7 +112,7 @@ section[id] { scroll-margin-top: 0; }
 .body > ul li + li { margin-top: 6px; }
 .body .when { display: none; }
 .t { padding-top: 34px; margin-bottom: 14px; color: var(--violet); }
-#about .t, #method .t, #skills .t, #posts .t { margin-bottom: 32px; }
+#about .t, #method .t, #skills .t { margin-bottom: 32px; }
 .t .px { width: calc(var(--w) * 7px); }
 .lg { margin-bottom: 20px; font-size: 22px; line-height: 1.5; }
 h3 { font-size: 17px; line-height: 1.45; }
@@ -302,7 +308,7 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 
 /* Scrittura da destra: cambia il testo, non l'impianto. */
 [dir="rtl"] .app, [dir="rtl"] .menu ul, [dir="rtl"] .languages { direction: ltr; }
-[dir="rtl"] :is(.menu a, .body, .date, .leg, .kb, .keys > a) { direction: rtl; }
+[dir="rtl"] :is(.menu a, .group > span, .body, .date, .leg, .kb, .keys > a) { direction: rtl; }
 [dir="rtl"] .leg li::before { margin: 0 0 0 8px; }
 
 /* Barra: tema e lingua. */
@@ -383,9 +389,60 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 .post .text h2 { font-size: 22px; line-height: 1.3; }
 .post .text h3 { font-size: 17px; }
 .post .text + .quiet { margin-top: 40px; }
+
+/* Notizie: i nodi delle voci in archivio compaiono quando si apre il loro giorno. */
+[hidden] { display: none !important; }
+h4 { margin: 0; font-size: 16px; line-height: 1.45; }
+.masthead { display: flex; align-items: center; gap: 20px; }
+.masthead .emblem { width: 80px; height: 80px; }
+.masthead .t { margin: 0; padding: 0; }
+.masthead .t .px { width: calc(var(--w) * 5px); }
+.top .body { padding-top: 32px; }
+.top .rail { --y: 72px; }
+.masthead p { margin-top: 10px; }
+.search { margin-top: 20px; }
+html:not(.js) .search { display: none; }
+.search label { display: block; margin-bottom: 4px; }
+.search input { width: 100%; padding: 9px 12px; border: 2px solid var(--edge); border-radius: 0; background: var(--shade); color: inherit; font: inherit; }
+.search [role="status"] { margin-top: 6px; }
+.search [role="status"]:empty { display: none; }
 .news { margin-top: 12px; padding: 0; list-style: none; }
-.news li + li { margin-top: 12px; }
-.post .news { margin-top: 32px; }
+.body > .news li + li, .news li + li { margin-top: 18px; }
+.news p, .card p { margin-top: 4px; }
+.card { position: relative; padding: 16px 20px 18px; border: 2px solid var(--edge); background: var(--shade); }
+.body > .card { max-width: none; }
+.card > * { max-width: 78ch; }
+.card a, .news a { text-decoration: none; }
+.card a:hover, .news a:hover { text-decoration: underline; }
+.story .body { padding-block: 8px; }
+.story .rail { --y: 38px; }
+.story .card::after, .story .rail::before { content: ""; position: absolute; top: 26px; height: 4px; background: var(--green); }
+.story .card::after { left: calc(100% + 2px); width: 40px; }
+.story .rail::before { top: calc(var(--y) - 2px); left: 0; width: var(--trunk); }
+.day { position: relative; isolation: isolate; }
+.day .body { padding-block: 0; }
+.day .rail { --y: 24px; }
+.day:has(.before) .rail { --y: 78px; }
+.day .rail .n { width: 10px; height: 10px; left: calc(var(--x) - 5px); top: calc(var(--y) - 5px); }
+.day:has(details[open]) .rail .l.to { bottom: 0; }
+.day .news .n {
+  position: absolute;
+  z-index: 1;
+  right: calc(var(--rail) - var(--x) - 5px);
+  margin-top: 7px;
+  width: 10px;
+  height: 10px;
+  background: var(--k);
+  outline: 4px solid var(--shade);
+}
+.before { padding: 24px 0 6px; font-size: 17px; line-height: 24px; }
+details { border-top: 2px solid var(--edge); }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-weight: 700; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary:hover { background: var(--shade); }
+summary .quiet { font-weight: 400; }
+details .news { margin: 4px 0 24px; }
+.flow > .day:nth-last-child(2) .body { padding-bottom: 40px; }
 .post pre { padding: 16px; overflow: auto; background: var(--shade) !important; }
 
 /* About come in un terminale. Se lo script non parte, dopo tre secondi il testo appare lo stesso. */
@@ -402,8 +459,9 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
   .id { min-height: 236px; }
   .role { margin-top: 26px; }
   .io { width: 100px; }
-  .menu { padding: 6px 0; }
-  .menu a { padding: 2px 20px; }
+  .menu { padding: 4px 0; }
+  .menu a, .group > span { padding-block: 1px; }
+  .area + .area { margin-top: 5px; padding-top: 5px; }
 }
 
 @media (max-width: 1100px) {
@@ -415,8 +473,18 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
   .role { margin-top: 92px; }
   .io { width: 130px; }
   .menu { position: sticky; top: 0; z-index: 2; padding: 0; background: var(--leaf); }
+  /* Sul telefono l'indice ha due righe: i due rami, poi le voci del ramo aperto. */
+  .menu { display: grid; grid-template-columns: 1fr 1fr; }
+  .menu.pane { overflow: visible; }
+  .area { display: contents; }
+  .menu .branch { padding: 9px 14px; text-align: center; }
+  .area.on .branch { background: var(--paper); box-shadow: inset 0 4px 0 var(--fill); }
+  .area:not(.on) > ul { display: none; }
+  .area > ul { grid-area: 2 / 1 / auto / 3; border-top: 2px solid var(--edge); background: var(--paper); }
   .menu ul { display: flex; overflow-x: auto; }
-  .menu a { padding: 12px 14px; white-space: nowrap; }
+  .menu .group { display: flex; }
+  .menu li a, .group > span { padding: 10px 14px; white-space: nowrap; }
+  .group > span { padding-right: 4px; color: var(--quiet); }
   .kb { display: none; }
   .languages ul { grid-template-columns: 1fr 1fr; }
   .languages { padding: 12px; }
@@ -433,7 +501,7 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
   .det { overflow: visible; }
   .flow { --rail: 70px; --trunk: 18px; --fish: 34px; }
   .flow::before { inset: 0 auto 0 0; border: 0; border-right: 2px solid var(--edge); }
-  section[id] { scroll-margin-top: 56px; }
+  section[id], #message { scroll-margin-top: 98px; }
   .row { grid-template-columns: var(--rail) minmax(0, 1fr); }
   .rail { order: -1; padding: 0; }
   .rail .date, .rail .leg { display: none; }
@@ -442,10 +510,17 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
   .rail .n { left: calc(var(--x) - 7px); width: 14px; height: 14px; outline-width: 2px; }
   .body { padding: 14px 16px 18px; }
   .body .when { display: block; color: var(--quiet); }
-  #about .when, #posts .row:last-child .when { display: none; }
+  #about .when { display: none; }
   .t .px { width: calc(var(--w) * 5px); }
   .lg { font-size: 19px; }
   .track { inset: 0 auto 0 0; }
+  .story .card { padding: 14px; }
+  .story .card::after { left: auto; right: calc(100% + 2px); width: 18px; }
+  .story .rail::before { left: var(--trunk); width: calc(var(--rail) - var(--trunk)); }
+  .day .news .n { right: auto; left: calc(var(--x) - 5px); outline-width: 2px; }
+  .masthead { gap: 14px; }
+  .masthead .emblem { width: 56px; height: 56px; }
+  .masthead .t .px { width: calc(var(--w) * 3px); }
 }
 
 @media (max-width: 540px) {
