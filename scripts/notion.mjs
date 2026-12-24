@@ -7,8 +7,6 @@ const token = process.env.NOTION_TOKEN;
 if (!token) throw new Error('NOTION_TOKEN is missing');
 const api = 'https://api.notion.com/v1';
 const types = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
-// Solo i file caricati in Notion: un'immagine presa da un altro sito non si copia.
-const imageHosts = /(^|\.)(amazonaws\.com|notion\.so|notion-static\.com|notionusercontent\.com)$/;
 const maxImage = 5 * 1024 * 1024;
 
 async function notion(path, body, tries = 4) {
@@ -42,8 +40,6 @@ async function chosen(section) {
 }
 
 async function saveImage(url, name) {
-  const { protocol, hostname } = new URL(url);
-  if (protocol !== 'https:' || !imageHosts.test(hostname)) throw new Error('unsupported address');
   const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(30_000) });
   const type = types[response.headers.get('content-type')?.split(';')[0]];
   if (!response.ok || !type) throw new Error('unsupported image');
@@ -70,20 +66,22 @@ for (const section of sections) {
     const { properties } = section;
     const title = text(page.properties[properties.title]);
     const date = page.properties[properties.date]?.date?.start?.slice(0, 10);
-    const name = slug(text(page.properties[properties.id])) || slug(page.id);
+    const id = text(page.properties[properties.id]);
+    const name = slug(id) || slug(page.id);
     if (!title || !date || names.has(name)) { hold(page, 'lacks a title, a date or its own ID'); continue; }
 
-    const source = await notion(`/pages/${page.id}/markdown`);
+    const source = await notion(`/pages/${page.id}/markdown?markdown_version=v2`);
     if (source.truncated) { hold(page, 'arrived incomplete'); continue; }
-    const { body, images, held } = publicText(source.markdown, title, section);
+    const { body, images, held } = publicText(source.markdown, title, section, id);
     if (held) { hold(page, held); continue; }
 
-    let post = body;
-    for (const [i, url] of images.entries()) {
+    const copied = [];
+    for (const [i, { url, alt }] of images.entries()) {
       const path = await saveImage(url, `${section.slug}-${name}-${i + 1}`).catch(() => null);
       if (!path) console.log(`::warning::${section.slug}: page ${slug(page.id)} has an image that could not be copied`);
-      post = path ? post.replace(`/notion/@${i}@`, path) : post.replace(new RegExp(`!\\[[^\\]]*\\]\\(/notion/@${i}@\\)`), '');
+      copied.push(path ? `![${alt}](${path})` : '');
     }
+    const post = body.replace(/\0I(\d+)\0/g, (_, index) => copied[index]);
     names.add(name);
     const front = `---\ntitle: ${JSON.stringify(title)}\ndate: ${date}\nlang: ${section.lang}\n---\n`;
     await writeFile(`${folder}/${name}.md`, `${front}\n${post}\n`);

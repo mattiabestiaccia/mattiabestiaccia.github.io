@@ -40,11 +40,49 @@ test('una data dentro un sottotitolo escluso non riapre la sezione', () => {
 });
 
 test('una notizia che nomina Mattia o una chat si ferma', () => {
-  for (const text of ['Nessun controllo sul Pixel di Brus.', 'Vedi https://chatgpt.com/dots?id=1']) {
-    assert.match(publicText(`# Cosa cambia\n${text}`, 'T', section).held, /private/);
+  for (const text of [
+    'Nessun controllo sul Pixel di Brus.',
+    'Scrive M. Bruscia.',
+    'Profilo: mattiabestiaccia.',
+    'Profilo: bruscia95.',
+    'Vedi https://chatgpt.com/dots?id=1',
+    'Vedi <https://chatgpt.com/c/1>.',
+    'Vedi <mention url="https://app.notion.com/p/abc">Registro interno</mention>.',
+    '<page url="https://app.notion.com/p/x">Piano clienti</page>',
+    '![Fonte [Chat](https://chatgpt.com/c/1)](https://prod-files-secure.s3.us-west-2.amazonaws.com/a.png)',
+    '### 2026-12-24 <mention url="https://app.notion.com/p/x">Registro</mention>',
+  ]) {
+    assert.match(publicText(`# Cosa cambia\n${text}`, 'T', section).held, /private/, text);
   }
+  assert.match(publicText('# Cosa cambia\nTesto.', 'Di Bruscia', section).held, /private/);
   assert.match(publicText('# Altro\nTesto.', 'T', section).held, /no public/);
   assert.equal(publicText('# Cosa cambia\nBruschetta.', 'T', section).held, null);
+});
+
+test('i contenitori esclusi non pubblicano il contenuto né cambiano sezione', () => {
+  const { body, held } = publicText([
+    '<toggle heading="h2">Controllo\n\n# Cosa cambia\nPrivato.\n</toggle>',
+    '# Cosa cambia', 'Pubblico.',
+    '<callout>\n<callout>\nPrivato.\n</callout>\n\nPrivato.\n</callout>',
+    '<details><summary>Note interne</summary>\n\nPrivato.\n</details>',
+    '<columns><column>\n\t\t## Note interne\n\t\tPrivato.\n</column></columns>',
+    '<synced-block>\n<h2 color="blue">Note interne</h2>\nPrivato.\n</synced-block>',
+    'Ancora pubblico.',
+  ].join('\n\n'), 'T', section);
+  assert.equal(held, null);
+  assert.equal(body, '## Cosa cambia\n\nPubblico.\n\nAncora pubblico.');
+});
+
+test('il codice resta letterale e un recinto escluso si scarta per intero', () => {
+  const code = ['````bash', '# aggiorna', '', 'a < b', '[k]: 1', '<iframe src="x">', '```', '````'].join('\n');
+  const body = [
+    '## Cosa cambia', code, 'Poi usa `<iframe>` e ``un ` letterale``.',
+    '## Aggiornamenti e fonti', 'Ultimo testo.',
+  ].join('\n\n');
+  const source = body.replace('## Cosa cambia', '# Cosa cambia')
+    .replace('## Aggiornamenti', '~~~txt\nEsito: scarta il recinto\n\n# Cosa cambia\nPrivato.\n~~~\n\n## Aggiornamenti');
+  assert.equal(publicText(source, 'T', section).body, body);
+  assert.match(publicText('# Cosa cambia\n\n```txt\nBruscia\n```', 'T', section).held, /private/);
 });
 
 test('il testo non porta codice attivo', () => {
@@ -59,14 +97,29 @@ test('il testo non porta codice attivo', () => {
 // Notion finto: una voce normale con un'immagine, una da fermare, su due pagine di risultati.
 const fake = `
 const page = (id, title, name) => ({ id, properties: { Titolo: { title: [{ plain_text: title }] }, 'Data notizia': { date: { start: '2026-12-16' } }, 'ID notizia': { rich_text: [{ plain_text: name }] } } });
-const texts = { p1: '# Cosa cambia\\nTesto.\\n\\n![Schema](https://prod-files-secure.s3.us-west-2.amazonaws.com/a.png?firma=1)\\n\\n![No](https://interno.example/b.png)', p2: '# Cosa cambia\\nIl Pixel di Brus.' };
+const imageHost = 'https://prod-files-secure.s3.us-west-2.amazonaws.com';
+const texts = {
+  p1: [
+    '# Cosa cambia', 'Testo.',
+    '![Fonte: [BC](https://bc.example/x)](' + imageHost + '/a.png?firma=1 "Titolo")',
+    '<image source="' + imageHost + '/a.png?firma=2">Figura [1]</image>',
+    '![Figura \\\\[2\\\\]](' + imageHost + '/a.png?firma=3)',
+    '![Non disponibile](' + imageHost + '/missing.png)',
+    '![Fig](https://tracker.example/a.png "t")',
+    '![Figura \\\\[4\\\\]](https://bucket-altrui.s3.amazonaws.com/a.png)',
+    '!<span></span>[Hotlink](https://tracker.example/a.png)',
+  ].join('\\n\\n'),
+  p2: '# Cosa cambia\\nIl Pixel di Brus.',
+  p3: '# Cosa cambia\\nTesto.',
+};
 globalThis.fetch = async (url, options = {}) => {
-  if (url.startsWith('https://prod-files-secure.s3.us-west-2.amazonaws.com/a.png')) return new Response('PNG', { headers: { 'content-type': 'image/png' } });
+  if (url.startsWith(imageHost + '/a.png') || url.startsWith('https://bucket-altrui.s3.amazonaws.com/')) return new Response('PNG', { headers: { 'content-type': 'image/png' } });
+  if (url === imageHost + '/missing.png') return new Response('', { status: 404 });
   if (process.env.BROKEN) return new Response('', { status: 401 });
   if (url.endsWith('/query')) {
     const body = JSON.parse(options.body);
     if (body.filter.property !== 'Pubblica' || body.filter.checkbox.equals !== true) throw new Error('filtro sbagliato');
-    return Response.json(body.start_cursor ? { results: [page('p2', 'Due', 'CVE-2')], has_more: false } : { results: [page('p1', 'Uno: "prova"', 'CVE-2026-1')], has_more: true, next_cursor: 'c' });
+    return Response.json(body.start_cursor ? { results: [page('p2', 'Due', 'CVE-2'), page('p3', 'Tre', 'pixel-brus-1')], has_more: false } : { results: [page('p1', 'Uno: "prova"', 'CVE-2026-1')], has_more: true, next_cursor: 'c' });
   }
   return Response.json({ markdown: texts[url.match(/pages\\/(\\w+)\\//)[1]], truncated: false });
 };`;
@@ -85,11 +138,19 @@ test('lo script scrive i post e ferma quelli privati senza dirne il testo', asyn
   const { stdout } = await run();
   const folder = join(cwd, 'src/content/posts/cyber-news');
   assert.deepEqual(await readdir(folder), ['cve-2026-1.md']);
-  assert.equal(await readFile(join(folder, 'cve-2026-1.md'), 'utf8'),
-    '---\ntitle: "Uno: \\"prova\\""\ndate: 2026-12-16\nlang: it\n---\n\n## Cosa cambia\n\nTesto.\n\n![Schema](/notion/cyber-news-cve-2026-1-1.png)\n\n\n');
+  assert.equal(await readFile(join(folder, 'cve-2026-1.md'), 'utf8'), [
+    '---\ntitle: "Uno: \\"prova\\""\ndate: 2026-12-16\nlang: it\n---', '## Cosa cambia', 'Testo.',
+    '![Fonte: BC](/notion/cyber-news-cve-2026-1-1.png)',
+    '![Figura \\[1\\]](/notion/cyber-news-cve-2026-1-2.png)',
+    '![Figura \\[2\\]](/notion/cyber-news-cve-2026-1-3.png)', '',
+  ].join('\n\n') + '\n');
   await access(join(cwd, 'public/notion/cyber-news-cve-2026-1-1.png'));
+  assert.deepEqual((await readdir(join(cwd, 'public/notion'))).sort(), [
+    'cyber-news-cve-2026-1-1.png', 'cyber-news-cve-2026-1-2.png', 'cyber-news-cve-2026-1-3.png',
+  ]);
   assert.match(stdout, /page p2 names a private term/);
-  assert.doesNotMatch(stdout, /Pixel|Due/);
+  assert.match(stdout, /page p3 names a private term/);
+  assert.doesNotMatch(stdout, /Pixel|Due|Tre|pixel-brus-1|firma/);
 });
 
 test('se Notion non risponde lo script fallisce, così il sito non si pubblica', async () => {
