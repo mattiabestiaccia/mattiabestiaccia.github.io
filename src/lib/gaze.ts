@@ -17,6 +17,7 @@ export class Gaze {
   private y = 0;
   private lid = 0;
   private last = -1;
+  private nap = 0;
 
   constructor(private el: SVGElement, private calm: MediaQueryList) {
     let waiting = false;
@@ -28,6 +29,7 @@ export class Gaze {
     document.documentElement.addEventListener('pointerleave', () => { this.x = this.y = 0; delete this.el.dataset.near; this.draw(); });
     this.blink();
     this.frown();
+    this.doze();
   }
 
   /** Le pupille si spostano di pixel interi e restano dentro le lenti: due a sinistra, uno a destra, uno in altezza. */
@@ -51,21 +53,43 @@ export class Gaze {
     const near = this.calm.matches || middle > 55 ? ''
       : left < 5 ? 'left' : right < 5 ? 'right'
       : middle < 5 ? 'cross' : middle < 26 ? 'close' : 'near';
-    if (near) this.el.dataset.near = near; else delete this.el.dataset.near;
+    if (near) { this.el.dataset.near = near; this.wake(); } else delete this.el.dataset.near;
     // Fra i due occhi, ogni pupilla guarda verso il naso.
     this.el.style.setProperty('--left', near === 'cross' ? 'translate(3px, -2px)' : toward(LEFT, x, y));
     this.el.style.setProperty('--right', near === 'cross' ? 'translate(-3px, 2px)' : toward(RIGHT, x, y));
   }
 
   private draw(shut = false) {
-    const { x, y } = shut || this.calm.matches ? { x: 0, y: 0 } : this;
+    const closed = shut || 'asleep' in this.el.dataset;
+    const { x, y } = closed || this.calm.matches ? { x: 0, y: 0 } : this;
     // Le palpebre accompagnano lo sguardo; chiuse, coprono la pupilla.
-    const lid = shut ? 2 : Math.min(y, 0) + this.lid;
+    const lid = closed ? 2 : Math.min(y, 0) + this.lid;
     this.el.style.setProperty('--look', `translate(${x}px, ${y}px)`);
     this.el.style.setProperty('--lid', `translateY(${lid}px)`);
   }
 
   private get still() { return document.hidden || this.calm.matches; }
+
+  /** Si addormenta ogni 20-40 secondi, per due giri di zZzZ; il puntatore vicino o lo spavento lo svegliano. */
+  private doze() {
+    window.setTimeout(() => {
+      this.doze();
+      const { near, fear } = this.el.dataset;
+      if (this.still || near || Number(fear)) return;
+      delete this.el.dataset.mood;
+      this.lid = 0;
+      this.el.dataset.asleep = '';
+      this.draw();
+      this.nap = window.setTimeout(() => this.wake(), 7200);
+    }, between(20000, 40000));
+  }
+
+  private wake() {
+    window.clearTimeout(this.nap);
+    if (!('asleep' in this.el.dataset)) return;
+    delete this.el.dataset.asleep;
+    this.draw();
+  }
 
   private blink() {
     const close = (then: () => void) => {
@@ -82,7 +106,7 @@ export class Gaze {
   private frown() {
     window.setTimeout(() => {
       this.frown();
-      if (this.still) return;
+      if (this.still || 'asleep' in this.el.dataset) return;
       this.last = (this.last + 1 + Math.floor(Math.random() * (MOODS.length - 1))) % MOODS.length;
       const [mood, lid, time] = MOODS[this.last];
       this.el.dataset.mood = mood;

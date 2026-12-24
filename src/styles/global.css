@@ -235,11 +235,10 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 .io[data-mood="up"] .brow, .io[data-mood="wow"] .brow { transform: translateY(-1px); }
 .io[data-mood="frown"] .brow { transform: translate(-1px, 1px); }
 .io[data-mood="wow"] .brow2, .io[data-mood="frown"] .brow3 { display: inline; }
-/* Il puntatore si avvicina: occhi grandi, poi asterischi e tremore; sopra un occhio, quell'occhio si strizza: > a sinistra, < a destra. */
-.big, .r2, .star, .shut { display: none; }
+/* Il puntatore si avvicina: occhi grandi, poi enormi e tremanti; sopra un occhio, quell'occhio si strizza: > a sinistra, < a destra. */
+.big, .r2, .shut { display: none; }
 .io[data-near] .big { display: inline; }
-.io[data-near]:not([data-near="near"]) :is(.r2, .star) { display: inline; }
-.io[data-near]:not([data-near="near"]) .dot { display: none; }
+.io[data-near]:not([data-near="near"]) .r2 { display: inline; }
 .io[data-near]:not([data-near="near"]) .big { animation: shiver 0.16s steps(1) infinite; }
 .io .right { animation-delay: -0.08s; }
 .left .gaze { transform: var(--left, none); }
@@ -247,6 +246,20 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 .io[data-near="left"] .left > :not(.shut), .io[data-near="right"] .right > :not(.shut) { display: none; }
 .io[data-near="left"] .left .shut, .io[data-near="right"] .right .shut { display: inline; }
 @keyframes shiver { 0% { transform: translate(-1px, 0); } 25% { transform: translate(0, 1px); } 50% { transform: translate(1px, 0); } 75% { transform: translate(0, -1px); } }
+/* Ogni tanto si addormenta: occhi chiusi e zZzZ che sale e svanisce. */
+.zzz { display: none; }
+.io[data-asleep]:not([data-fear="1"], [data-fear="2"], [data-fear="3"]) .zzz { display: inline; }
+.z { opacity: 0; animation: snore 3.2s steps(16) infinite; }
+.z:nth-child(2) { animation-delay: 0.8s; }
+.z:nth-child(3) { animation-delay: 1.6s; }
+.z:nth-child(4) { animation-delay: 2.4s; }
+@keyframes snore {
+  0% { opacity: 0; transform: translate(40px, 20px); }
+  12% { opacity: 1; }
+  35% { transform: translate(45px, 9px); }
+  65% { opacity: 1; transform: translate(42px, -5px); }
+  100% { opacity: 0; transform: translate(46px, -20px); }
+}
 .eye { display: none; }
 .io[data-fear="1"] .f1, .io[data-fear="2"] .f2, .io[data-fear="3"] .f3 { display: inline; }
 .head { transform-origin: 36px 46px; }
@@ -453,7 +466,7 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .im, .ciuffo, .bolla, .io .head, .io .big, .fish .jig, .fish .trick { animation: none !important; }
+  .im, .ciuffo, .bolla, .io .head, .io .big, .z, .fish .jig, .fish .trick { animation: none !important; }
   .diver, .veil { transition: none; }
   .shout, .cursor, .js .typed:not(.on) { animation: none; }
   .c0 { opacity: 1; }
