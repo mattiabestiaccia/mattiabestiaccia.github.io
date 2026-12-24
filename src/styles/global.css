@@ -489,7 +489,7 @@ details .news { margin: 4px 0 24px; }
   .det { overflow: visible; }
   .flow { --rail: 70px; --trunk: 18px; --fish: 34px; }
   .flow::before { inset: 0 auto 0 0; border: 0; border-right: 2px solid var(--edge); }
-  section[id] { scroll-margin-top: 98px; }
+  section[id], #message { scroll-margin-top: 98px; }
   .row { grid-template-columns: var(--rail) minmax(0, 1fr); }
   .rail { order: -1; padding: 0; }
   .rail .date, .rail .leg { display: none; }
