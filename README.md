@@ -1,10 +1,10 @@
-# mattiabestiaccia.github.io
+# p1-10841.github.io
 
-Personal site of Mattia Bruscia, agentic engineer: <https://mattiabestiaccia.github.io>.
+Personal site of Mattia Bruscia, agentic engineer: <https://p1-10841.github.io>.
 
 Static site built with Astro 5 and plain CSS. No UI framework, no analytics.
 
-Cyber news features security updates collected, written and published by an agent. When news is available, every language version of the home page shows the latest five entries (or fewer if available) in Italian and links to the [archive](https://mattiabestiaccia.github.io/posts/cyber-news/).
+Cyber news features security updates collected, written and published by an agent. When news is available, every language version of the home page shows the latest five entries (or fewer if available) in Italian and links to the [archive](https://p1-10841.github.io/posts/cyber-news/).
 
 ```sh
 npm ci

@@ -44,6 +44,7 @@ test('una notizia che nomina Mattia o una chat si ferma', () => {
     'Nessun controllo sul Pixel di Brus.',
     'Scrive M. Bruscia.',
     'Profilo: mattiabestiaccia.',
+    'Profilo: p1-10841.',
     'Profilo: bruscia95.',
     'Vedi https://chatgpt.com/dots?id=1',
     'Vedi <https://chatgpt.com/c/1>.',
