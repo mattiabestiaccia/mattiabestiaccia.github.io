@@ -8,7 +8,7 @@ export async function getStaticPaths() {
     .filter(({ props }) => props.posts.length);
 }
 
-/** Ciò che serve alla ricerca: si scarica solo quando qualcuno tocca la casella. */
+/** In produzione si indicizzano solo le notizie pubblicate. */
 export const GET: APIRoute<{ posts: Post[] }> = ({ props }) => Response.json(props.posts.map((post) => ({
   url: `/posts/${post.id}/`, title: post.data.title, summary: post.data.summary, day: dayOf(post), text: plainText(post.body ?? ''),
 })));

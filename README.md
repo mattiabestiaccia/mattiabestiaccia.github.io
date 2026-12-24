@@ -4,7 +4,11 @@ Personal site of Mattia Bruscia, agentic engineer: <https://mattiabestiaccia.git
 
 Static site built with Astro 5 and plain CSS. No UI framework, no analytics.
 
-Falle e toppe features security updates in Italian, collected, written and published by an agent. When news is available, the cybersecurity page in each language shows the latest day with news, with a title and summary for each story. Earlier days can be opened individually, and search tolerates typos. [Cybersecurity news](https://mattiabestiaccia.github.io/news/cybersecurity/)
+The site index has two branches. **Mattia** leads to the home page, where the timeline ends at **Study**, and **Deep dives** contains news by topic and guides.
+
+Under **Deep dives → News → Cybersecurity**, *Falle e toppe* features security updates in Italian, collected, written and published by an agent. The page shows stories from the most recent day with news, each with a title and a summary if available.
+
+Open earlier days individually or search across all days, including the titles, summaries and article text. Search tolerates typos and requires JavaScript. [Cybersecurity news](https://mattiabestiaccia.github.io/news/cybersecurity/)
 
 ```sh
 npm ci

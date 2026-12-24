@@ -5,7 +5,6 @@ import './controls';
 import { Portrait } from './portrait';
 import { type as write } from './typing';
 
-// Menu e frecce portano alla sezione o alla pagina, lo scorrimento fa avanzare la timeline, dove c'è.
 const menu = document.querySelector<HTMLElement>('.menu')!;
 const index = [...menu.querySelectorAll<HTMLAnchorElement>('li a')];
 const links = index.filter((link) => link.dataset.section); // le sezioni di questa pagina
@@ -206,8 +205,9 @@ document.addEventListener('keydown', (event) => {
     }
     return;
   }
-  // Il menu è in colonna sugli schermi larghi e in riga sugli altri.
-  const step = (wide.matches ? { ArrowDown: 1, ArrowUp: -1 } : { ArrowRight: 1, ArrowLeft: -1 })[key];
+  // Le frecce seguono l'orientamento dell'indice e saltano solo a sezioni della pagina aperta.
+  const steps: Partial<Record<string, number>> = wide.matches ? { ArrowDown: 1, ArrowUp: -1 } : { ArrowRight: 1, ArrowLeft: -1 };
+  const step = steps[key];
   if (!step) return;
   const link = adjacentLink(step);
   if (link?.dataset.section) {

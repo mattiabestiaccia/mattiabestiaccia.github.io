@@ -23,7 +23,7 @@ function errors(term, word, max) {
   return Math.min(...last);
 }
 
-/** Da 0 a 4: parola intera, inizio di parola, dentro una parola, scritta con errori. */
+/** Punteggio per parola intera, prefisso o sottostringa. Gli errori valgono al massimo 0,25 prima del peso del campo. */
 function closeness(term, list, joined) {
   let best = 0;
   const max = allowed(term);

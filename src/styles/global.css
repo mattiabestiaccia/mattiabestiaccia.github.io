@@ -90,7 +90,7 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
 .contacts a { display: flex; align-items: center; gap: 12px; min-height: 40px; text-decoration: none; }
 .contacts span { border-bottom: 2px solid currentColor; overflow-wrap: anywhere; }
 
-/* Contenuti in una pagina sola, con la colonna della timeline a destra. */
+/* Riquadro dei contenuti. La timeline occupa la colonna a destra dove presente. */
 .det { position: relative; grid-area: 1 / 2 / 3; min-height: 0; padding: 0; overflow: auto; background: var(--paper); }
 .det:focus { outline: 0; }
 .flow { --rail: 316px; --trunk: 40px; --fish: 68px; --head: 72px; position: relative; }
@@ -390,7 +390,7 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 .post .text h3 { font-size: 17px; }
 .post .text + .quiet { margin-top: 40px; }
 
-/* Notizie: una scheda per nodo, attaccata alla timeline; i giorni prima si aprono uno alla volta. */
+/* Notizie: i nodi delle voci in archivio compaiono quando si apre il loro giorno. */
 [hidden] { display: none !important; }
 h4 { margin: 0; font-size: 16px; line-height: 1.45; }
 .masthead { display: flex; align-items: center; gap: 20px; }
