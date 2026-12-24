@@ -216,14 +216,20 @@ document.addEventListener('keydown', (event) => {
     return;
   }
   if (!wide.matches) return;
-  if (chosen) {
-    const section = sections[links.findIndex((link) => link.hasAttribute('aria-current'))];
-    section.scrollIntoView({ behavior: 'instant', block: 'start' });
-  }
+  const section = chosen ? sections[links.findIndex((link) => link.hasAttribute('aria-current'))] : undefined;
+  section?.scrollIntoView({ behavior: 'instant', block: 'start' });
   chosen = false;
   if (pane.contains(target)) return;
   event.preventDefault();
-  pane.scrollTop += step * 40;
+  const top = pane.scrollTop + step * 40;
+  if (section) {
+    // Il browser può ancora applicare uno spostamento dell'animazione appena interrotta.
+    requestAnimationFrame(() => {
+      if (!chosen) pane.scrollTop = top;
+    });
+  } else {
+    pane.scrollTop = top;
+  }
 });
 
 document.querySelectorAll<HTMLButtonElement>('.kb button').forEach((button) => {
