@@ -10,11 +10,10 @@ export async function getStaticPaths() {
 }
 const { section, posts } = Astro.props;
 ---
-<BaseLayout title={`${section.title}, Mattia Bruscia`} description={section.note}>
+<BaseLayout title={`${section.title}, Mattia Bruscia`} description={section.title}>
   <main class="post" lang={section.lang}>
     <a href="/#posts">← Mattia Bruscia</a>
     <h1>{section.title}</h1>
-    <p class="quiet">{section.note}</p>
     <ul class="news">
       {posts.map((post) => (
         <li>

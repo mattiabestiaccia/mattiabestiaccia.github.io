@@ -17,6 +17,5 @@ const section = sectionOf(post);
     <h1>{post.data.title}</h1>
     <p class="quiet"><time datetime={post.data.date.toISOString().slice(0, 10)}>{post.data.date.toISOString().slice(0, 10)}</time></p>
     <div class="text"><Content /></div>
-    {section && <p class="quiet">{section.note}</p>}
   </main>
 </BaseLayout>
