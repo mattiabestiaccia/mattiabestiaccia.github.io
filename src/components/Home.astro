@@ -255,7 +255,7 @@ const track = rail([
     scene.speak(words, document.querySelector<HTMLElement>('.stage')!);
     scene.perform();
     const self = new Portrait(document.querySelector<SVGElement>('.io')!);
-    new Gaze(document.querySelector<SVGElement>('.io')!, calm);
+    const gaze = new Gaze(document.querySelector<SVGElement>('.io')!, calm);
     const glitch = new Glitch(calm);
     new Glitch(calm).always(document.querySelector<HTMLElement>('.id .ink')!);
     write([...document.querySelectorAll<HTMLElement>('.typed')], calm);
@@ -356,7 +356,7 @@ const track = rail([
     function refresh() {
       if (waiting) return;
       waiting = true;
-      requestAnimationFrame(() => { waiting = false; advance(); self.watch(); });
+      requestAnimationFrame(() => { waiting = false; advance(); if (self.watch()) gaze.wake(); });
     }
     pane.addEventListener('scroll', refresh, { passive: true });
     addEventListener('scroll', refresh, { passive: true });

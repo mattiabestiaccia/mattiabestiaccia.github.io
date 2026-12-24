@@ -248,7 +248,7 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 @keyframes shiver { 0% { transform: translate(-1px, 0); } 25% { transform: translate(0, 1px); } 50% { transform: translate(1px, 0); } 75% { transform: translate(0, -1px); } }
 /* Ogni tanto si addormenta: occhi chiusi e zZzZ che sale e svanisce. */
 .zzz { display: none; }
-.io[data-asleep]:not([data-fear="1"], [data-fear="2"], [data-fear="3"]) .zzz { display: inline; }
+.io[data-asleep] .zzz { display: inline; }
 .z { opacity: 0; animation: snore 3.2s steps(16) infinite; }
 .z:nth-child(2) { animation-delay: 0.8s; }
 .z:nth-child(3) { animation-delay: 1.6s; }

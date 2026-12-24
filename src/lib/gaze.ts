@@ -88,7 +88,7 @@ export class Gaze {
     }, between(20000, 40000));
   }
 
-  private wake() {
+  wake() {
     window.clearTimeout(this.nap);
     if (!('asleep' in this.el.dataset)) return;
     delete this.el.dataset.asleep;

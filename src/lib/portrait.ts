@@ -9,7 +9,8 @@ export class Portrait {
     const { top, height } = this.el.getBoundingClientRect();
     const gone = top + scrollY + height * 0.6; // qui anche il viso è uscito in alto
     const amount = scrollY / gone;
-    this.el.dataset.fear = String(amount < 0.12 ? 0 : amount < 0.35 ? 1 : amount < 0.6 ? 2 : 3);
+    const fear = amount < 0.12 ? 0 : amount < 0.35 ? 1 : amount < 0.6 ? 2 : 3;
+    this.el.dataset.fear = String(fear);
     // Come il pesce: se la lettura si ferma, smette di tremare e resta con gli occhi aperti.
     // Con il mouse lo spavento passa subito: gli occhi tornano a seguire il puntatore.
     this.el.dataset.shaking = '';
@@ -18,5 +19,6 @@ export class Portrait {
       delete this.el.dataset.shaking;
       if (this.mouse.matches) this.el.dataset.fear = '0';
     }, this.mouse.matches ? 400 : 2200);
+    return fear > 0;
   }
 }
