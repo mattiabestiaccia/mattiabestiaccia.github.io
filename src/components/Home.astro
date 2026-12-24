@@ -1,0 +1,372 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Row from './Row.astro';
+import Title from './Title.astro';
+import PixelText from './PixelText.astro';
+import Languages from './Languages.astro';
+import { copy, dateTag, languages, type Code, type Copy } from '../lib/languages';
+import { published } from '../lib/posts';
+import { rail, type Lane } from '../lib/rail';
+import site from '../data/site.json';
+import scene from '../assets/scene.svg?raw';
+import puffer from '../assets/puffer.svg?raw';
+import portrait from '../assets/portrait.svg?raw';
+
+interface Props { code: Code }
+const { code } = Astro.props;
+const t = copy[code];
+const { tag, rtl } = languages[code];
+const say = (text: string) => text.replace(/@(\w+)/g, (_, key) => t[key as keyof Copy] as string);
+const month = (date: string) => new Intl.DateTimeFormat(dateTag(code), { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}-01`));
+
+const cv = '/CV-Mattia-Bruscia-EN.pdf';
+const mail = `mailto:${site.email}`;
+const sections = ['about', 'method', 'skills', 'projects', 'work', 'papers', 'study', 'posts'] as const;
+const method = ([['m1', 'm1t'], ['m2', 'm2t'], ['m3', 'm3t'], ['m4', 'm4t']] as const);
+const posts = await published();
+const kinds = { post: 'kindPost', video: 'kindVideo', link: 'kindLink' } as const;
+
+// Le righe della pagina, dalla più recente: ogni riga con una corsia ha un nodo nella timeline.
+const track = rail([
+  'w', // About: adesso
+  null, // Method
+  null, // Skills
+  ...site.certificates.map(() => 'w' as const),
+  null, // Projects
+  ...site.projects.map(() => 'p' as const),
+  null, // Work
+  ...site.work.map((job) => job.lane as Lane),
+  null, // Papers
+  ...site.papers.map(() => 'r' as const),
+  null, // Study
+  'w',
+  null, // Posts
+  ...posts.map(() => 'w' as const),
+  null, // Che cosa leggo
+  'w', // il prossimo passo: un messaggio
+]);
+---
+<BaseLayout title={`Mattia Bruscia, ${site.role}`} description={t.lead} code={code}>
+  <div class="app" data-shouts={JSON.stringify(languages[code].dialect ? t.shouts : [])}>
+    <header class="id pane">
+      <h1><span class="sr">Mattia Bruscia</span><PixelText text="Mattia" /><PixelText text="Bruscia" /></h1>
+      <p class="role">{site.role}</p>
+      <Fragment set:html={portrait} />
+    </header>
+
+    <nav class="menu pane" aria-label={t.change}>
+      <ul>{sections.map((id) => <li><a href={`#${id}`}>{t[id]}</a></li>)}</ul>
+    </nav>
+
+    <section class="hi pane" aria-label={t.contact}>
+      <p class="mail"><a href={mail}>{site.email}</a></p>
+      <p><a href={site.linkedin}>LinkedIn</a></p>
+      <p><a href={site.github}>GitHub</a></p>
+      <p><a href={site.x} aria-label="X @bruscia95">X</a></p>
+      {site.instagram.map((name, i) => <p><a href={`https://www.instagram.com/${name}/`} aria-label={`Instagram @${name}`}>{i === 0 && <span class="net">Instagram </span>}@{name}</a></p>)}
+    </section>
+
+    <main class="det pane" tabindex="-1">
+      <div class="flow">
+        <section id="about" aria-labelledby="about-title">
+          <Row cell={track.next()} when={t.now}>
+            <Title id="about" text={t.about} />
+            <p class="lg typed">{t.lead}</p>
+            <p class="typed">{t.intro}</p>
+            <div class="stage"><Fragment set:html={scene} /></div>
+            <p class="typed">{t.caption}</p>
+            <ul class="leg" slot="rail">
+              <li class="w">{t.workstudy}</li>
+              <li class="r">{t.research}</li>
+              <li class="p">{t.own}</li>
+            </ul>
+          </Row>
+        </section>
+
+        <section id="method" aria-labelledby="method-title">
+          <Row cell={track.next()}>
+            <Title id="method" text={t.method} />
+            <ol class="steps">{method.map(([step, text]) => <li><h3>{t[step]}</h3><p>{t[text]}</p></li>)}</ol>
+            <p>{t.clients}</p>
+          </Row>
+        </section>
+
+        <section id="skills" aria-labelledby="skills-title">
+          <Row cell={track.next()}>
+            <Title id="skills" text={t.skills} />
+            <dl>{site.skills.map((skill) => <div><dt>{t[skill.area as 's1']}</dt><dd><bdi>{skill.items}</bdi></dd></div>)}</dl>
+          </Row>
+          {site.certificates.map((item) => (
+            <Row cell={track.next()} when={month(item.when)}>
+              <h3>{item.url ? <a href={item.url}>{item.title}</a> : item.title}</h3>
+              <p>{t.cert}, <bdi>{item.where}</bdi></p>
+            </Row>
+          ))}
+        </section>
+
+        <section id="projects" aria-labelledby="projects-title">
+          <Row cell={track.next()}><Title id="projects" text={t.projects} /></Row>
+          {site.projects.map((project) => (
+            <Row cell={track.next()} when={`${project.year}, ${t[project.status as 'design']}`}>
+              <h3>{project.url ? <a href={project.url}>{say(project.name)}</a> : say(project.name)}</h3>
+              <p>{t[project.text as 'p1']}</p>
+            </Row>
+          ))}
+        </section>
+
+        <section id="work" aria-labelledby="work-title">
+          <Row cell={track.next()}><Title id="work" text={t.work} /></Row>
+          {site.work.map((job) => (
+            <Row cell={track.next()} when={`${month(job.from)} – ${job.to ? month(job.to) : t.now}`}>
+              <h3>{say(job.role)}, <bdi>{say(job.company)}</bdi></h3>
+              <ul>{job.points.map((point) => <li>{t[point as 'w1a']}</li>)}</ul>
+            </Row>
+          ))}
+        </section>
+
+        <section id="papers" aria-labelledby="papers-title">
+          <Row cell={track.next()}><Title id="papers" text={t.papers} /></Row>
+          {site.papers.map((paper) => (
+            <Row cell={track.next()} when={paper.when}>
+              <h3 lang="en" dir="ltr"><a href={paper.url}>{paper.title}</a></h3>
+              <p>{say(paper.where)}</p>
+            </Row>
+          ))}
+        </section>
+
+        <section id="study" aria-labelledby="study-title">
+          <Row cell={track.next()}><Title id="study" text={t.study} /></Row>
+          <Row cell={track.next()} when={t.since.replace('{y}', '2014')}>
+            <h3>{t.studyTitle}, {t.pisa}</h3>
+            <p>{t.studyText}</p>
+          </Row>
+        </section>
+
+        <section id="posts" aria-labelledby="posts-title">
+          <Row cell={track.next()}>
+            <Title id="posts" text={t.posts} />
+            <p>{posts.length ? t.postsIntro : t.postsEmpty}</p>
+          </Row>
+          {posts.map((post) => (
+            <Row cell={track.next()} when={month(post.data.date.toISOString().slice(0, 7))}>
+              <h3 lang={post.data.lang} dir="auto"><a href={post.data.url ?? `/posts/${post.id}/`}>{post.data.title}</a></h3>
+              <p>{t[kinds[post.data.kind]]}{post.data.source && <>, <bdi>{post.data.source}</bdi></>}</p>
+              {post.data.summary && <p lang={post.data.lang} dir="auto">{post.data.summary}</p>}
+            </Row>
+          ))}
+          <Row cell={track.next()}>
+            <h3>{t.reads}</h3>
+            <ul class="reads">{site.reads.map((item) => <li><a href={item.url}>{item.name}</a><br />{t[item.text as 'xread']}</li>)}</ul>
+          </Row>
+          <Row cell={track.next()} when={t.next}>
+            <h3 id="message">{t.formTitle}</h3>
+            <form class="note" action={site.form} method="post" data-sent={t.sent} data-failed={t.failed} data-mail={site.email}>
+              <label>{t.fName}<input name="name" autocomplete="name" required maxlength="100" /></label>
+              <label>{t.fMail}<input name="email" type="email" autocomplete="email" required maxlength="200" dir="ltr" /></label>
+              <label class="full">{t.fMsg}<textarea name="message" rows="5" required maxlength="4000"></textarea></label>
+              <input class="trap" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+              <p class="full quiet">{t.privacy} <a href="/privacy/">Privacy</a></p>
+              <button type="submit">{t.send}</button>
+              <p class="full result" role="status"></p>
+            </form>
+          </Row>
+        </section>
+
+        <div class="track" aria-hidden="true"><div class="veil"></div><div class="diver w" set:html={puffer} /></div>
+      </div>
+    </main>
+
+    <footer class="keys">
+      <p class="kb"><kbd>↑</kbd> <kbd>↓</kbd> {t.change}</p>
+      <button class="tool theme" type="button" data-dark={t.dark} data-light={t.light} aria-label={t.dark}>
+        <svg class="moon" viewBox="0 0 9 9" aria-hidden="true"><path d="M3 0h3v1h-3zM2 1h2v1h-2zM1 2h3v1h-3zM0 3h4v2h-4zM0 5h5v1h-5zM1 6h8v1h-8zM2 7h6v1h-6zM3 8h4v1h-4z" /></svg>
+        <svg class="sun" viewBox="0 0 9 9" aria-hidden="true"><path d="M4 0h1v1h-1zM1 1h1v1h-1zM7 1h1v1h-1zM3 2h3v1h-3zM2 3h5v3h-5zM0 4h1v1h-1zM8 4h1v1h-1zM3 6h3v1h-3zM1 7h1v1h-1zM7 7h1v1h-1zM4 8h1v1h-1z" /></svg>
+      </button>
+      <Languages code={code} />
+      <a href={cv}>{t.cv}</a>
+      <a href="#message" class="write">{t.write}</a>
+    </footer>
+  </div>
+
+  <script>
+    import { Fish } from '../lib/fish';
+    import { Glitch } from '../lib/glitch';
+    import '../lib/controls';
+    import { type as write } from '../lib/typing';
+
+    // Una pagina sola: menu e frecce portano alla sezione, lo scorrimento fa avanzare la timeline.
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.menu a')];
+    const sections = links.map((link) => document.querySelector<HTMLElement>(link.hash)!);
+    const pane = document.querySelector<HTMLElement>('.det')!;
+    const flow = document.querySelector<HTMLElement>('.flow')!;
+    const wide = matchMedia('(min-width: 1101px)');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let chosen = false; // dopo un clic o una freccia il menu resta sulla voce scelta
+
+    function mark(index: number) {
+      links.forEach((link, i) => {
+        if (i === index) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+      if (wide.matches) return;
+      const strip = links[index].closest('ul')!;
+      strip.scrollTo({ left: links[index].offsetLeft - strip.offsetLeft - 60 });
+    }
+
+    const diver = document.querySelector<HTMLElement>('.diver')!;
+    const swimmer = new Fish(diver.querySelector<SVGGElement>('.fish')!, calm);
+    const scene = new Fish(document.querySelector<SVGGElement>('.scena .fish')!, calm);
+    const words: string[] = JSON.parse(document.querySelector<HTMLElement>('.app')!.dataset.shouts!);
+    swimmer.speak(words, diver);
+    scene.speak(words, document.querySelector<HTMLElement>('.stage')!);
+    scene.perform();
+    const glitch = new Glitch(calm);
+    write([...document.querySelectorAll<HTMLElement>('.typed')], calm);
+    swimmer.breathe();
+
+    // Le fermate: ogni voce con un nodo, i titoli e gli elementi che riempiono i tratti lunghi.
+    interface Stop { y: number; lane: string; title?: HTMLElement }
+    let stops: Stop[] = [];
+    let at = -1;
+
+    function measure() {
+      const rect = flow.getBoundingClientRect();
+      const box = wide.matches ? pane : document.documentElement;
+      const half = box.clientHeight / 2;
+      const middle = (el: Element) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2 - rect.top; };
+      const nodes = [...flow.querySelectorAll('.n')].map((el) => ({
+        y: middle(el), lane: ['w', 'r', 'p'].find((lane) => el.classList.contains(lane))!,
+      }));
+      const list: Stop[] = [...nodes];
+      for (const el of flow.querySelectorAll<HTMLElement>('.t')) {
+        const y = middle(el.querySelector('.ink')!);
+        if (y > nodes[0].y + 60) list.push({ y, lane: 'w', title: el });
+        else list[0] = { ...list[0], title: el };
+      }
+      for (const el of flow.querySelectorAll('.scena, .steps li, dl div')) {
+        const y = middle(el);
+        if (y > nodes[0].y && list.every((stop) => Math.abs(stop.y - y) > 110)) list.push({ y, lane: 'w' });
+      }
+      list.sort((a, b) => a.y - b.y);
+      // Chi all'apertura è già sopra il centro non può arrivarci: il pesce parte dal primo nodo, se resta in vista.
+      const offset = rect.top - (wide.matches ? pane.getBoundingClientRect().top : 0) + box.scrollTop;
+      const next = list.findIndex((stop, i) => i > 0 && stop.y + offset > half);
+      if (next > 1) list.splice(list[next].y + offset - half < list[0].y + offset ? 1 : 0, next - 1);
+      // Nessun salto più lungo di quanto il pesce resti visibile.
+      stops = list.flatMap((stop, i) => {
+        const gap = i ? stop.y - list[i - 1].y : 0;
+        const parts = Math.max(1, Math.ceil(gap / (half * 0.75)));
+        return [...Array(parts)].map((_, k) => (k === parts - 1 ? stop : { y: stop.y - (gap * (parts - 1 - k)) / parts, lane: 'w' }));
+      }).filter((stop, i) => !i || stop.y + offset > half);
+      at = -1;
+      advance();
+    }
+
+    // La riga di lettura è il centro dello schermo; nell'ultimo mezzo schermo scende fino all'ultimo nodo.
+    function advance() {
+      if (!stops.length) return;
+      const box = wide.matches ? pane : document.documentElement;
+      const top = wide.matches ? pane.getBoundingClientRect().top : 0;
+      const half = box.clientHeight / 2;
+      const max = Math.max(1, box.scrollHeight - box.clientHeight);
+      const flowTop = flow.getBoundingClientRect().top;
+      const centre = top + half - flowTop;
+      const missing = Math.max(0, stops[stops.length - 1].y - (centre + max - box.scrollTop) + 1);
+      const line = centre + missing * Math.max(0, Math.min(1, 1 - (max - box.scrollTop) / Math.min(half, max)));
+
+      const before = at;
+      if (at < 0) at = Math.max(0, stops.findLastIndex((stop) => stop.y <= line));
+      while (at < stops.length - 1 && line >= stops[at + 1].y) at++;
+      while (at > 0 && line <= stops[at - 1].y) at--;
+      if (box.scrollTop <= 2) at = 0; // in cima si torna ad «adesso»
+      // Il pesce non esce mai di vista: se sta per farlo, scatta prima.
+      const seen = (stop: Stop) => stop.y + flowTop - top;
+      while (at < stops.length - 1 && line > stops[at].y && seen(stops[at]) < 24) at++;
+      while (at > 0 && line < stops[at].y && seen(stops[at]) > half * 2 - 24) at--;
+      const here = stops[at];
+      const goal = stops[line >= here.y ? at + 1 : at - 1];
+      if (at !== before) {
+        flow.style.setProperty('--head', `${Math.round(here.y)}px`);
+        diver.className = `diver ${here.lane}`;
+        if (before >= 0) swimmer.leap();
+        glitch.on(here.title);
+      }
+      // All'apertura il centro è già oltre il primo nodo: l'attesa si conta da lì.
+      const from = at === 0 ? Math.max(here.y, centre - box.scrollTop) : here.y;
+      swimmer.excite(goal ? Math.max(0, (line - from) / (goal.y - from)) : 0);
+
+      if (chosen) return;
+      let index = 0;
+      if (box.scrollTop > 2) sections.forEach((section, i) => { if (section.getBoundingClientRect().top - flowTop <= line) index = i; });
+      mark(index);
+    }
+
+    function go(index: number, focus = false) {
+      chosen = true;
+      mark(index);
+      sections[index].scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
+      history.replaceState(null, '', links[index].hash);
+      if (focus) links[index].focus({ preventScroll: true });
+    }
+
+    let waiting = false;
+    function refresh() {
+      if (waiting) return;
+      waiting = true;
+      requestAnimationFrame(() => { waiting = false; advance(); });
+    }
+    pane.addEventListener('scroll', refresh, { passive: true });
+    addEventListener('scroll', refresh, { passive: true });
+    new ResizeObserver(measure).observe(flow);
+    addEventListener('resize', measure);
+    for (const type of ['wheel', 'touchmove', 'pointerdown']) {
+      pane.addEventListener(type, () => { chosen = false; }, { passive: true });
+    }
+
+    pane.addEventListener('focusin', () => { chosen = false; });
+
+    document.querySelector('.write')!.addEventListener('click', (event) => {
+      event.preventDefault();
+      chosen = false;
+      document.querySelector('.note')!.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
+      document.querySelector<HTMLInputElement>('.note input')!.focus({ preventScroll: true });
+    });
+
+    links.forEach((link, index) => link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      go(index);
+    }));
+
+    document.addEventListener('keydown', (event) => {
+      const { key } = event;
+      const target = event.target as Element;
+      const space = key === ' ';
+      // Se la pagina scorre da sola, il menu torna a seguirla.
+      if (['PageDown', 'PageUp', 'Home', 'End'].includes(key) || (!wide.matches && key.startsWith('Arrow'))) chosen = false;
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || (event.shiftKey && !space)) return;
+      if (target.closest('input, textarea, dialog') || (space && target.closest('button'))) return;
+      if (space || ['PageDown', 'PageUp', 'Home', 'End'].includes(key)) {
+        chosen = false;
+        if (!wide.matches || pane.contains(target)) return;
+        event.preventDefault();
+        if (key === 'Home') pane.scrollTop = 0;
+        else if (key === 'End') pane.scrollTop = pane.scrollHeight;
+        else {
+          const direction = key === 'PageUp' || event.shiftKey ? -1 : 1;
+          pane.scrollTop += direction * pane.clientHeight * 0.9;
+        }
+        return;
+      }
+      const step = { ArrowDown: 1, ArrowUp: -1 }[key];
+      if (!step || !wide.matches) return;
+      event.preventDefault();
+      const now = links.findIndex((link) => link.hasAttribute('aria-current'));
+      go(Math.max(0, Math.min(links.length - 1, now + step)), true);
+    });
+
+    const start = links.findIndex((link) => link.hash === location.hash);
+    if (start > 0) { chosen = true; mark(start); }
+    measure();
+  </script>
+</BaseLayout>

@@ -1,0 +1,12 @@
+---
+import Home from '../../components/Home.astro';
+import { languages, type Code } from '../../lib/languages';
+
+export function getStaticPaths() {
+  return (Object.keys(languages) as Code[])
+    .filter((code) => languages[code].slug)
+    .map((code) => ({ params: { lang: languages[code].slug }, props: { code } }));
+}
+const { code } = Astro.props;
+---
+<Home code={code} />

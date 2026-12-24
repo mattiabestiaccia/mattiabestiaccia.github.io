@@ -1,0 +1,32 @@
+---
+// Scrive una parola con l'alfabeto a pixel 5x7 di src/data/letters.json.
+import letters from '../data/letters.json';
+
+interface Props { text: string }
+const { text } = Astro.props;
+
+let x = 0;
+let d = '';
+let last = 0;
+const chars = text.toUpperCase().normalize('NFD');
+const accents = /[\u0300\u0301]/.test(chars);
+for (const char of chars) {
+  if (char === '\u0300' || char === '\u0301') {
+    // L'accento sta sopra la lettera appena scritta, larga cinque pixel (la I tre).
+    const middle = x - 1 - Math.ceil(last / 2);
+    d += char === '\u0300' ? `M${middle - 1} -3h1v1h-1zM${middle} -2h1v1h-1z` : `M${middle + 1} -3h1v1h-1zM${middle} -2h1v1h-1z`;
+    continue;
+  }
+  const rows = (letters as Record<string, string[]>)[char];
+  if (!rows) throw new Error(`Lettera senza disegno: ${char}`);
+  rows.forEach((row, y) => {
+    for (const run of row.matchAll(/1+/g)) {
+      d += `M${x + run.index} ${y}h${run[0].length}v1h-${run[0].length}z`;
+    }
+  });
+  last = rows[0].length;
+  x += last + 1;
+}
+const width = x - 1;
+---
+<svg class="px" viewBox={accents ? `0 -3 ${width} 10` : `0 0 ${width} 7`} style={`--w:${width}`} aria-hidden="true"><path d={d} /></svg>

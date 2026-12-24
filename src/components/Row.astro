@@ -1,0 +1,26 @@
+---
+// Una riga della pagina: a sinistra il contenuto, a destra il suo tratto di timeline.
+import type { Cell } from '../lib/rail';
+
+interface Props { cell: Cell; when?: string }
+const { cell, when } = Astro.props;
+---
+<div class="row">
+  <div class="body">
+    <slot />
+    {when && <p class="when">{when}</p>}
+  </div>
+  <div class="rail">
+    <span aria-hidden="true">
+      {cell.lines.map((line) => (
+        <>
+          <i class:list={['l', line.lane, { from: line.from, to: line.to }]}></i>
+          {line.joins && <i class:list={['h', line.lane]}></i>}
+        </>
+      ))}
+      {cell.node && <i class:list={['n', cell.node]}></i>}
+    </span>
+    {when && <p class="date">{when}</p>}
+    <slot name="rail" />
+  </div>
+</div>

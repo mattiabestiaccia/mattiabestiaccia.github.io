@@ -1,0 +1,162 @@
+{
+  "role": "Agentic Engineer",
+  "email": "bruscia95@gmail.com",
+  "linkedin": "https://www.linkedin.com/in/mattia-bruscia",
+  "github": "https://github.com/mattiabestiaccia",
+  "x": "https://x.com/bruscia95",
+  "instagram": ["barbabrus", "brus_the_puffer_fish"],
+  "reads": [
+    { "name": "Osservatorio AI", "text": "osservatorio", "url": "https://enkk.me/aio/" },
+    { "name": "Macchina Zero", "text": "macchinazero", "url": "https://macchinazero.com/" },
+    { "name": "Hacker News", "text": "hackernews", "url": "https://news.ycombinator.com/" },
+    { "name": "X", "text": "xread", "url": "https://x.com/bruscia95" }
+  ],
+  "form": "https://formspree.io/f/mjgenbeo",
+  "work": [
+    {
+      "from": "2026-04",
+      "to": null,
+      "role": "AI Engineer",
+      "company": "Venio AI",
+      "lane": "w",
+      "points": [
+        "w1a",
+        "w1b",
+        "w1c"
+      ]
+    },
+    {
+      "from": "2025-12",
+      "to": "2026-02",
+      "role": "AI Context Engineer",
+      "company": "LEGODIGIT",
+      "lane": "w",
+      "points": [
+        "w2a",
+        "w2b"
+      ]
+    },
+    {
+      "from": "2025-08",
+      "to": "2025-10",
+      "role": "@tutor",
+      "company": "IRECOOP Alto Adige, @indep",
+      "lane": "w",
+      "points": [
+        "w3a"
+      ]
+    },
+    {
+      "from": "2025-02",
+      "to": "2025-07",
+      "role": "@researcher",
+      "company": "University of Maryland Center for Environmental Science",
+      "lane": "r",
+      "points": [
+        "w4a"
+      ]
+    },
+    {
+      "from": "2023-02",
+      "to": "2024-05",
+      "role": "@researcher",
+      "company": "@piaggio",
+      "lane": "r",
+      "points": [
+        "w5a"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "@p1name",
+      "text": "p1",
+      "url": null,
+      "year": "2026",
+      "status": "ongoing"
+    },
+    {
+      "name": "Golem",
+      "text": "p2",
+      "url": null,
+      "year": "2026",
+      "status": "design"
+    },
+    {
+      "name": "brudr",
+      "text": "p3",
+      "url": "https://github.com/mattiabestiaccia/brudr",
+      "year": "2026",
+      "status": "ongoing"
+    },
+    {
+      "name": "bruvish",
+      "text": "p4",
+      "url": "https://github.com/mattiabestiaccia/bruvish",
+      "year": "2026",
+      "status": "ongoing"
+    }
+  ],
+  "skills": [
+    {
+      "area": "s1",
+      "items": "harness design, parallel orchestration, skills, hooks, MCP, sandboxing, least privilege, quality gates"
+    },
+    {
+      "area": "s2",
+      "items": "reference datasets, output evaluation, human review, Langfuse"
+    },
+    {
+      "area": "s3",
+      "items": "LLMs, agents, RAG, LangChain, LangGraph, Microsoft Foundry, structured outputs"
+    },
+    {
+      "area": "s4",
+      "items": "Docker, Kubernetes, GitLab, GitHub Actions, Linux"
+    },
+    {
+      "area": "s5",
+      "items": "Python, FastAPI, PostgreSQL, React, TypeScript"
+    }
+  ],
+  "papers": [
+    {
+      "title": "An Overview On Large Language Models Across Key Domains: A Systematic Review",
+      "where": "IEEE MetroXRAINE, @first",
+      "url": "https://doi.org/10.1109/metroxraine62247.2024.10797032",
+      "when": "2024"
+    },
+    {
+      "title": "Advanced Control of Humanoid Facial Robotics: A Deep Learning Approach to Inverse Kinematics",
+      "where": "TechRxiv, @preprint",
+      "url": "https://doi.org/10.36227/techrxiv.171468094.47996776/v1",
+      "when": "2024"
+    },
+    {
+      "title": "A Facial Imitation Framework for the Simultaneous Face Control of a Virtual Avatar and a Humanoid Robot",
+      "where": "AIRO workshop, @first",
+      "url": "https://ceur-ws.org/Vol-3686/",
+      "when": "2023"
+    }
+  ],
+  "certificates": [
+    {
+      "title": "AI Fluency: Framework and Foundations",
+      "where": "Anthropic",
+      "url": "https://academy.claude.com/verify/5e1bb7228d9f3a1765c02f9c74c227a6",
+      "when": "2026-12"
+    },
+    {
+      "title": "Claude 101",
+      "where": "Anthropic",
+      "url": "https://academy.claude.com/verify/aca2dbc52261a7754eba0bc1db795f7c",
+      "when": "2026-12"
+    },
+    {
+      "title": "AI/ML Toolkits with Kubeflow",
+      "where": "The Linux Foundation",
+      "url": null,
+      "when": "2026-02"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { published } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await published();
+  return posts.filter((post) => !post.data.url).map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+<BaseLayout title={`${post.data.title}, Mattia Bruscia`} description={post.data.summary ?? post.data.title}>
+  <main class="post" lang={post.data.lang}>
+    <a href="/#posts">← Mattia Bruscia</a>
+    <h1>{post.data.title}</h1>
+    <p class="quiet"><time datetime={post.data.date.toISOString().slice(0, 10)}>{post.data.date.toISOString().slice(0, 10)}</time></p>
+    <div class="text"><Content /></div>
+  </main>
+</BaseLayout>
