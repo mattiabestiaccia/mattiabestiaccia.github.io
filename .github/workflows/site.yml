@@ -1,7 +1,6 @@
 name: Site
 
-# Ogni PR prova e costruisce il sito, senza le notizie. Un push su main lo pubblica su GitHub Pages;
-# ogni ora il sito si ricostruisce con le voci scelte in Notion. Se Notion non risponde resta online la versione di prima.
+# Il deploy dipende dalla build: se l'importazione fallisce resta online la versione precedente.
 on:
   pull_request:
   push:

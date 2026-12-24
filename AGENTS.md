@@ -16,7 +16,7 @@ Le prove automatiche coprono solo lo script di Notion (`npm test`). Per il resto
 
 ## Pubblicazione
 
-`.github/workflows/site.yml` costruisce il sito a ogni PR e lo pubblica su GitHub Pages a ogni push su `main`. **Unire in `main` equivale a pubblicare**, e il repository è pubblico.
+`.github/workflows/site.yml` costruisce il sito a ogni PR senza le notizie e lo pubblica su GitHub Pages dopo una build riuscita su `main`. Il repository è pubblico e **unire in `main` avvia la pubblicazione**.
 
 ## Com'è fatto
 
@@ -30,14 +30,14 @@ Astro 5 statico, CSS semplice, nessun framework per l'interfaccia.
 | Elenco delle lingue e indirizzi | `src/lib/languages.ts` |
 | Immagini a pixel delle lingue, lettere dei titoli | `src/data/emblems.json`, `src/data/letters.json` |
 | Colori dei due temi e tutto lo stile | `src/styles/global.css` |
-| Post, video, riferimenti | `src/content/posts/*.md` |
+| Post manuali, video, riferimenti | `src/content/posts/*.md` |
 | Nota sulla privacy | `src/pages/privacy.astro` |
 
 Script nel browser, in `src/lib/`: `fish.ts` (il pesce palla), `glitch.ts` (i titoli), `typing.ts` (la scrittura da terminale), `controls.ts` (tema, lingua, modulo). `rail.ts` disegna la timeline in build.
 
 ## Regole
 
-- **Un testo nuovo** entra in tutti i file di `src/i18n/`. Nei dialetti le descrizioni di lavori e progetti restano in italiano.
+- **Un testo nuovo dell'interfaccia comune** entra in tutti i file di `src/i18n/`. Nei dialetti le descrizioni di lavori e progetti restano in italiano.
 - **Una riga nuova** nella pagina chiede una voce in `track`, in `Home.astro`, nello stesso ordine: una corsia (`w`, `r`, `p`) disegna un nodo, `null` nessuno.
 - **I dialetti** hanno `noindex` e stanno fuori dalla sitemap: il filtro è in `astro.config.mjs`.
 - **Movimento**: ogni animazione rispetta `prefers-reduced-motion`.
@@ -52,8 +52,8 @@ Un file Markdown in `src/content/posts/`; i campi sono in `src/content.config.ts
 Ogni ora `site.yml` lancia `scripts/notion.mjs`, che scarica le voci con la casella «Pubblica» e ne fa post in `src/content/posts/<sezione>/`, fuori da git. Togliere la spunta toglie la notizia al giro dopo.
 
 - **Una sezione nuova** è una voce in `src/data/notion.json`; la connessione Notion «Sito Brus» deve poter leggere quel database.
-- **Escono solo le sezioni di testo elencate in `keep`.** Il filtro accetta titoli, paragrafi, elenchi semplici, immagini isolate e codice. Una voce con un formato sconosciuto o un termine di `hold` si ferma. Il registro riporta l'ID della pagina e il motivo, senza testo della voce.
-- **Per ritirare subito una notizia**, togli la spunta e avvia il workflow Site dalla scheda Actions sul ramo `main`.
+- **Escono le sezioni di `keep` e i sottotitoli datati al loro interno.** Il filtro accetta titoli, paragrafi, elenchi semplici, immagini isolate e codice. Un formato sconosciuto nel testo da pubblicare o un termine di `hold` nel titolo, nell'ID o nel testo da pubblicare ferma la voce. Il registro riporta l'ID della pagina e il motivo, senza testo della voce.
+- **Per anticipare il ritiro di una notizia**, togli la spunta e avvia il workflow Site dalla scheda Actions sul ramo `main`.
 - **La chiave** `NOTION_TOKEN` sta nei segreti di Actions, è di sola lettura e arriva solo al passo che scarica le notizie.
 - GitHub spegne le corse a orario dopo 60 giorni senza attività nel repository: si riaccendono dalla scheda Actions.
 
