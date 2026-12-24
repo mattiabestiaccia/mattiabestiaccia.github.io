@@ -1,0 +1,13 @@
+---
+import PixelText from './PixelText.astro';
+import letters from '../data/letters.json';
+
+interface Props { id: string; text: string }
+const { id, text } = Astro.props;
+// Cinese, hindi e arabo non hanno lettere a pixel: usano il carattere del sistema.
+const drawn = [...text.toUpperCase().normalize('NFD')].every((char) => char in letters || /[\u0300\u0301]/.test(char));
+---
+<h2 class="t" id={`${id}-title`}>
+  <span class="sr">{text}</span>
+  <span class="ink" aria-hidden="true">{drawn ? <PixelText text={text} /> : <span class="tx">{text}</span>}</span>
+</h2>

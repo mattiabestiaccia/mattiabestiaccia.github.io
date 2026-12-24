@@ -1,0 +1,31 @@
+---
+import emblems from '../data/emblems.json';
+import { copy, languages, path, type Code } from '../lib/languages';
+
+interface Props { code: Code }
+const { code } = Astro.props;
+const t = copy[code];
+const codes = Object.keys(languages) as Code[];
+---
+<button class="tool pick" type="button" aria-haspopup="dialog" aria-label={`${t.lang}: ${languages[code].name}`}>
+  <svg class="emblem" viewBox="0 0 16 16" aria-hidden="true" set:html={emblems[code]} />
+  <b aria-hidden="true">{languages[code].short}</b>
+</button>
+<dialog class="languages" aria-labelledby="languages-title">
+  <header>
+    <h2 id="languages-title">{t.lang}</h2>
+    <button class="tool shut" type="button" aria-label={t.close}>
+      <svg viewBox="0 0 7 7" width="21" height="21" aria-hidden="true"><path d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z" /></svg>
+    </button>
+  </header>
+  <ul>
+    {codes.map((key) => (
+      <li>
+        <a href={path(key)} lang={languages[key].tag} aria-current={key === code ? 'page' : undefined}>
+          <svg class="emblem" viewBox="0 0 16 16" aria-hidden="true" set:html={emblems[key]} />
+          <span dir="auto"><b>{languages[key].name}</b><small>{copy[key].shouts[0]}</small></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</dialog>
