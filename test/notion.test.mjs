@@ -286,7 +286,7 @@ const texts = {
   p7: '# Cosa cambia\n![Non disponibile](' + imageHost + '/missing.png)',
 };
 const fake = `
-const page = (id, title, name) => ({ id, properties: { Titolo: { title: [{ plain_text: title }] }, 'Data notizia': { date: { start: '2026-12-16' } }, 'ID notizia': { rich_text: [{ plain_text: name }] } } });
+const page = (id, title, name) => ({ id, properties: { 'Non pubblicare': { checkbox: process.env.STOPPED === id }, Titolo: { title: [{ plain_text: title }] }, 'Data notizia': { date: { start: '2026-12-16' } }, 'ID notizia': { rich_text: [{ plain_text: name }] } } });
 const imageHost = ${JSON.stringify(imageHost)};
 const texts = ${JSON.stringify(texts)};
 globalThis.fetch = async (url, options = {}) => {
@@ -297,7 +297,11 @@ globalThis.fetch = async (url, options = {}) => {
   }
   if (url === imageHost + '/missing.png') return new Response('', { status: 404 });
   if (process.env.BROKEN) return new Response('', { status: 401 });
-  if (url.endsWith('/query')) {
+  const { pathname, searchParams } = new URL(url);
+  if (pathname.endsWith('/query')) {
+    // Come Notion dalla versione 2026-12-01: senza filter_properties arriva solo il titolo.
+    const asked = [...searchParams.getAll('filter_properties'), ...(searchParams.has('filter_properties') ? [] : ['Titolo'])];
+    const only = (page) => ({ ...page, properties: Object.fromEntries(Object.entries(page.properties).filter(([name]) => asked.includes(name))) });
     const body = JSON.parse(options.body);
     if (body.filter.property !== 'Non pubblicare' || body.filter.checkbox.equals !== false) throw new Error('filtro sbagliato');
     const later = [
@@ -306,8 +310,8 @@ globalThis.fetch = async (url, options = {}) => {
       page('p7', 'Sette', 'CVE-7'),
     ];
     return Response.json(body.start_cursor
-      ? { results: later, has_more: false }
-      : { results: [page('p1', 'Uno: "prova"', 'CVE-2026-1')], has_more: true, next_cursor: 'c' });
+      ? { results: later.map(only), has_more: false }
+      : { results: [only(page('p1', 'Uno: "prova"', 'CVE-2026-1'))], has_more: true, next_cursor: 'c' });
   }
   return Response.json({ markdown: texts[url.match(/pages\\/(\\w+)\\//)[1]], truncated: false });
 };`;
@@ -349,4 +353,9 @@ test('lo script scrive i post e ferma quelli privati senza dirne il testo', asyn
 test('se Notion non risponde lo script fallisce, così il sito non si pubblica', async () => {
   const { run } = await site();
   await assert.rejects(run({ BROKEN: '1' }));
+});
+
+test('se arriva una voce con la spunta lo script fallisce, così non esce', async () => {
+  const { run } = await site();
+  await assert.rejects(run({ STOPPED: 'p1' }), /not confirmed/);
 });

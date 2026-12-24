@@ -26,9 +26,11 @@ async function notion(path, body, tries = 4) {
 
 async function chosen(section) {
   const pages = [];
+  // Dalla versione 2026-12-01 Notion restituisce solo il titolo, se non si chiedono le altre colonne.
+  const columns = new URLSearchParams(Object.values(section.properties).map((name) => ['filter_properties', name]));
   let start_cursor;
   do {
-    const page = await notion(`/data_sources/${section.dataSource}/query`, {
+    const page = await notion(`/data_sources/${section.dataSource}/query?${columns}`, {
       filter: { property: section.properties.stop, checkbox: { equals: false } },
       page_size: 100,
       ...(start_cursor && { start_cursor }),
@@ -36,6 +38,10 @@ async function chosen(section) {
     pages.push(...page.results);
     start_cursor = page.has_more ? page.next_cursor : null;
   } while (start_cursor);
+  // Il filtro lo applica Notion; qui si controlla che ogni voce sia davvero senza spunta.
+  if (pages.some((page) => page.properties[section.properties.stop]?.checkbox !== false)) {
+    throw new Error('an entry is not confirmed as public');
+  }
   return pages;
 }
 
