@@ -205,18 +205,11 @@ const track = rail([
     let chosen = false; // dopo un clic o una freccia il menu resta sulla voce scelta
 
     function reveal(link: HTMLAnchorElement) {
-      const vertical = wide.matches;
-      const viewport = vertical ? menu : strip;
-      const box = viewport.getBoundingClientRect();
-      const item = link.getBoundingClientRect();
-      const start = vertical ? box.top + viewport.clientTop : box.left + viewport.clientLeft;
-      const end = start + (vertical ? viewport.clientHeight : viewport.clientWidth);
-      const before = (vertical ? item.top : item.left) - start;
-      const after = (vertical ? item.bottom : item.right) - end;
-      const delta = before < 0 ? Math.floor(before) : Math.max(0, Math.ceil(after));
-      if (!delta) return;
-      if (vertical) viewport.scrollTop += delta;
-      else viewport.scrollLeft += delta;
+      const { top, bottom } = link.getBoundingClientRect();
+      const start = menu.getBoundingClientRect().top + menu.clientTop;
+      const end = start + menu.clientHeight;
+      if (top < start) menu.scrollTop += Math.floor(top - start);
+      else if (bottom > end) menu.scrollTop += Math.ceil(bottom - end);
     }
 
     function mark(index: number) {
@@ -224,7 +217,9 @@ const track = rail([
         if (i === index) link.setAttribute('aria-current', 'true');
         else link.removeAttribute('aria-current');
       });
-      reveal(links[index]);
+      const link = links[index];
+      if (wide.matches) reveal(link);
+      else strip.scrollTo({ left: link.offsetLeft - strip.offsetLeft - 60 });
     }
 
     const diver = document.querySelector<HTMLElement>('.diver')!;
@@ -274,7 +269,7 @@ const track = rail([
       }).filter((stop, i) => !i || stop.y + offset > half);
       at = -1;
       advance();
-      if (chosen) reveal(links.find((link) => link.hasAttribute('aria-current'))!);
+      if (wide.matches && chosen) reveal(links.find((link) => link.hasAttribute('aria-current'))!);
     }
 
     // La riga di lettura è il centro dello schermo; nell'ultimo mezzo schermo scende fino all'ultimo nodo.
