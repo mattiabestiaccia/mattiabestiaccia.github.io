@@ -1,7 +1,7 @@
 // Scarica da Notion tutte le voci, tranne quelle con la casella che le ferma, e ne fa post, una cartella per sezione.
 // Le sezioni stanno in src/data/notion.json; la chiave, di sola lettura, in NOTION_TOKEN.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { escapeHtml, publicText, renderBody, slug } from './notion-text.mjs';
+import { escapeHtml, firstSentences, publicText, renderBody, slug } from './notion-text.mjs';
 
 const token = process.env.NOTION_TOKEN;
 if (!token) throw new Error('NOTION_TOKEN is missing');
@@ -73,6 +73,7 @@ for (const section of sections) {
     const title = text(page.properties[properties.title]);
     const date = page.properties[properties.date]?.date?.start?.slice(0, 10);
     const id = text(page.properties[properties.id]);
+    const summary = text(page.properties[properties.summary]).replace(/\s+/g, ' ');
     const name = slug(id) || slug(page.id);
     if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date) || names.has(name)) {
       hold(page, 'lacks a title, a date or its own ID');
@@ -81,7 +82,7 @@ for (const section of sections) {
 
     const source = await notion(`/pages/${page.id}/markdown?markdown_version=v2`);
     if (source.truncated) { hold(page, 'arrived incomplete'); continue; }
-    const { blocks, images, held } = publicText(source.markdown, title, section, id);
+    const { blocks, images, held } = publicText(source.markdown, title, section, id, summary);
     if (held) { hold(page, held); continue; }
 
     const copied = [];
@@ -93,7 +94,8 @@ for (const section of sections) {
     const post = renderBody(blocks, copied);
     if (!post) { hold(page, 'has no public section'); continue; }
     names.add(name);
-    const front = `---\ntitle: ${JSON.stringify(title)}\ndate: ${date}\nlang: ${section.lang}\n---\n`;
+    const brief = summary || firstSentences(blocks);
+    const front = `---\ntitle: ${JSON.stringify(title)}\n${brief && `summary: ${JSON.stringify(brief)}\n`}date: ${date}\nlang: ${section.lang}\n---\n`;
     await writeFile(`${folder}/${name}.md`, `${front}\n${post}\n`);
   }
   console.log(`${section.slug}: ${names.size} published`);

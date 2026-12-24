@@ -184,7 +184,19 @@ export function renderBody(blocks, copied) {
   return kept.reverse().join('\n');
 }
 
-export function publicText(markdown, title, { keep, drop, hold }, id = '') {
+/** Le prime frasi del primo paragrafo, quando la voce non ha un riassunto. */
+export function firstSentences(blocks, most = 240) {
+  const first = blocks.find(({ html }) => html?.startsWith('<p>'));
+  const text = first ? textFromHtml(first.html.replace(/<br>/g, ' ')) : '';
+  let kept = '';
+  for (const sentence of text.split(/(?<=[^\s.]{2}[.!?…])\s+(?=[\p{Lu}«“"])/u)) {
+    if (kept && kept.length + sentence.length >= most) break;
+    kept = kept ? `${kept} ${sentence}` : sentence;
+  }
+  return kept.length <= most ? kept : `${kept.slice(0, most).replace(/[\s,;:]+\S*$/, '')}…`;
+}
+
+export function publicText(markdown, title, { keep, drop, hold }, id = '', summary = '') {
   const privateText = (text) => {
     const forms = [decodeHtml(text), textFromHtml(text)]
       .flatMap((value) => [value, decodePercent(value)]).map(withoutTracking);
@@ -192,7 +204,7 @@ export function publicText(markdown, title, { keep, drop, hold }, id = '') {
   };
   const stopped = (held) => ({ body: '', images: [], held });
   const heldPrivate = () => stopped('names a private term');
-  if (privateText(title) || privateText(id) || privateText(slug(id))) return heldPrivate();
+  if (privateText(title) || privateText(summary) || privateText(id) || privateText(slug(id))) return heldPrivate();
 
   const out = [];
   const images = [];

@@ -9,10 +9,10 @@ npm ci                  # dipendenze dal lockfile
 npm run dev             # http://localhost:4321, bozze visibili
 npm run build           # sito statico in dist/
 npm run preview         # serve dist/
-npm test                # prove dello script di Notion
+npm test                # prove dello script di Notion e della ricerca
 ```
 
-Le prove automatiche coprono solo lo script di Notion (`npm test`). Per il resto la prova è `npm run build`, poi la pagina guardata nel browser (computer e telefono, tema chiaro e scuro).
+Le prove automatiche coprono lo script di Notion e la ricerca nelle notizie (`npm test`). Per il resto la prova è `npm run build`, poi la pagina guardata nel browser (computer e telefono, tema chiaro e scuro).
 
 ## Pubblicazione
 
@@ -29,11 +29,12 @@ Astro 5 statico, CSS semplice, nessun framework per l'interfaccia.
 | Testi, un file per lingua con le stesse chiavi | `src/i18n/*.json` |
 | Elenco delle lingue e indirizzi | `src/lib/languages.ts` |
 | Immagini a pixel delle lingue, lettere dei titoli | `src/data/emblems.json`, `src/data/letters.json` |
+| Archivio delle immagini a pixel dei temi (`ThemeImage.astro` le disegna) | `src/data/themes.json` |
 | Colori dei due temi e tutto lo stile | `src/styles/global.css` |
 | Post manuali, video, riferimenti | `src/content/posts/*.md` |
 | Nota sulla privacy | `src/pages/privacy.astro` |
 
-Script nel browser, in `src/lib/`: `fish.ts` (il pesce palla), `glitch.ts` (il nome e i titoli: un effetto diverso a ogni visita), `portrait.ts` (il ritratto che si spaventa), `gaze.ts` (il ritratto che segue il mouse, batte le palpebre, muove le sopracciglia, ogni tanto si addormenta e si agita quando il puntatore è vicino), `typing.ts` (la scrittura da terminale), `controls.ts` (tema, lingua, modulo). `rail.ts` disegna la timeline in build.
+Script nel browser, in `src/lib/`: `fish.ts` (il pesce palla), `glitch.ts` (il nome e i titoli: un effetto diverso a ogni visita), `portrait.ts` (il ritratto che si spaventa), `gaze.ts` (il ritratto che segue il mouse, batte le palpebre, muove le sopracciglia, ogni tanto si addormenta e si agita quando il puntatore è vicino), `typing.ts` (la scrittura da terminale), `controls.ts` (tema, lingua, modulo), `news.ts` e `search.js` (la ricerca nelle notizie, che tollera errori di battitura). `rail.ts` disegna la timeline in build.
 
 ## Regole
 
@@ -51,7 +52,9 @@ Un file Markdown in `src/content/posts/`; i campi sono in `src/content.config.ts
 
 Ogni ora `site.yml` lancia `scripts/notion.mjs`, che scarica tutte le voci tranne quelle con la casella «Non pubblicare» e ne fa post in `src/content/posts/<sezione>/`, fuori da git. Mettere la spunta toglie la notizia al giro dopo. Nessuno approva le notizie prima che escano: il filtro è l'unico controllo.
 
-- **Una sezione nuova** è una voce in `src/data/notion.json`; la connessione Notion «Sito Brus» deve poter leggere quel database.
+- **Nella pagina** (`Feed.astro`) si vedono le notizie dell'ultimo giorno che ne ha, poi i sette giorni prima, chiusi; tutte stanno in `/posts/<sezione>/`. La ricerca legge `/posts/<sezione>/index.json`, scaricato solo quando serve.
+- **Il riassunto** sotto il titolo viene dalla colonna «Riassunto»; se è vuota valgono le prime frasi del testo. Passa dallo stesso filtro di `hold`.
+- **Una sezione nuova** è una voce in `src/data/notion.json`, con titolo, `image` (un nome di `themes.json`) e `byline`, la firma in fondo a ogni notizia; la connessione Notion «Sito Brus» deve poter leggere quel database.
 - **Escono le sezioni di `keep` e i sottotitoli datati al loro interno.** Il filtro accetta titoli, paragrafi, elenchi semplici, immagini isolate e codice. Un formato sconosciuto nel testo da pubblicare o un termine di `hold` nel titolo, nell'ID o nel testo da pubblicare ferma la voce. Il registro riporta l'ID della pagina e il motivo, senza testo della voce.
 - **Per anticipare il ritiro di una notizia**, metti la spunta e avvia il workflow Site dalla scheda Actions sul ramo `main`.
 - **La chiave** `NOTION_TOKEN` sta nei segreti di Actions, è di sola lettura e arriva solo al passo che scarica le notizie.

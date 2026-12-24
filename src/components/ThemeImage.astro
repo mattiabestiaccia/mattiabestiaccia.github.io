@@ -1,0 +1,14 @@
+---
+// L'immagine di un tema, 16x16: ogni riga di themes.json è una riga del disegno, ogni lettera un colore di .emblem.
+import themes from '../data/themes.json';
+
+interface Props { name: string }
+const { name } = Astro.props;
+const theme = (themes as Record<string, { label: string; rows: string[] }>)[name];
+if (!theme) throw new Error(`Tema senza immagine: ${name}`);
+const paths: Record<string, string> = {};
+theme.rows.forEach((row, y) => {
+  for (const { 0: run, index } of row.matchAll(/([a-z])\1*/g)) paths[run[0]] = `${paths[run[0]] ?? ''}M${index} ${y}h${run.length}v1h-${run.length}z`;
+});
+---
+<svg class="emblem" viewBox="0 0 16 16" width="64" height="64" aria-hidden="true">{Object.entries(paths).map(([color, d]) => <path class={color} d={d} />)}</svg>

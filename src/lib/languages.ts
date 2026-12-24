@@ -38,4 +38,9 @@ export const languages: Record<Code, Language> = {
 
 /** Le date dei dialetti seguono l'italiano; in arabo restano le cifre occidentali. */
 export const dateTag = (code: Code) => (languages[code].dialect ? 'it' : code === 'ar' ? 'ar-u-nu-latn' : languages[code].tag);
+/** Il giorno per esteso, con l'iniziale maiuscola: «Mercoledì 23 dicembre». */
+export function dayName(day: string, code: Code) {
+  const name = new Intl.DateTimeFormat(dateTag(code), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(day));
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
 export const path = (code: Code) => `/${languages[code].slug && `${languages[code].slug}/`}`;

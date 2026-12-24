@@ -383,9 +383,50 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 .post .text h2 { font-size: 22px; line-height: 1.3; }
 .post .text h3 { font-size: 17px; }
 .post .text + .quiet { margin-top: 40px; }
+
+/* Notizie: una scheda per nodo, attaccata alla timeline; i giorni prima si aprono uno alla volta. */
+[hidden] { display: none !important; }
+h4, h5 { margin: 0; font-size: 16px; line-height: 1.45; }
+.masthead { display: flex; align-items: center; gap: 20px; }
+.masthead .emblem { width: 80px; height: 80px; }
+.masthead h3 a { display: block; color: var(--violet); }
+.masthead h3 .px { width: calc(var(--w) * 5px); }
+.masthead p { margin-top: 10px; }
+.post .masthead { margin-top: 24px; }
+.post .masthead h1 { margin: 0; }
+.search { margin-top: 20px; }
+html:not(.js) .search { display: none; }
+.search label { display: block; margin-bottom: 4px; }
+.search input { width: 100%; padding: 9px 12px; border: 2px solid var(--edge); border-radius: 0; background: var(--shade); color: inherit; font: inherit; }
+.search [role="status"] { margin-top: 6px; }
+.search [role="status"]:empty { display: none; }
 .news { margin-top: 12px; padding: 0; list-style: none; }
-.news li + li { margin-top: 12px; }
-.post .news { margin-top: 32px; }
+.body > .news li + li, .news li + li { margin-top: 18px; }
+.news p, .card p { margin-top: 4px; }
+.card { position: relative; padding: 16px 20px 18px; border: 2px solid var(--edge); background: var(--shade); }
+.body > .card { max-width: none; }
+.card h4 { font-size: 17px; }
+.card > * { max-width: 78ch; }
+.card a, .news h5 a { text-decoration: none; }
+.card a:hover, .news h5 a:hover { text-decoration: underline; }
+.story .body { padding-block: 8px; }
+.story .rail { --y: 38px; }
+.story .card::after, .story .rail::before { content: ""; position: absolute; top: 26px; height: 4px; background: var(--green); }
+.story .card::after { left: calc(100% + 2px); width: 40px; }
+.story .rail::before { top: calc(var(--y) - 2px); left: 0; width: var(--trunk); }
+.day .body { padding-block: 0; }
+.day .rail { --y: 24px; }
+.day:has(.before) .rail { --y: 78px; }
+.day .rail .n { width: 10px; height: 10px; left: calc(var(--x) - 5px); top: calc(var(--y) - 5px); }
+.before { padding: 24px 0 6px; font-size: 17px; line-height: 24px; }
+details { border-top: 2px solid var(--edge); }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-weight: 700; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary:hover { background: var(--shade); }
+summary .quiet { font-weight: 400; }
+details .news { margin: 4px 0 24px; }
+.all { padding: 18px 0; border-top: 2px solid var(--edge); }
+.days { margin-top: 32px; }
 .post pre { padding: 16px; overflow: auto; background: var(--shade) !important; }
 
 /* About come in un terminale. Se lo script non parte, dopo tre secondi il testo appare lo stesso. */
@@ -442,10 +483,16 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
   .rail .n { left: calc(var(--x) - 7px); width: 14px; height: 14px; outline-width: 2px; }
   .body { padding: 14px 16px 18px; }
   .body .when { display: block; color: var(--quiet); }
-  #about .when, #posts .row:last-child .when { display: none; }
+  #about .when, #posts > .row:last-child .when { display: none; }
   .t .px { width: calc(var(--w) * 5px); }
   .lg { font-size: 19px; }
   .track { inset: 0 auto 0 0; }
+  .story .card { padding: 14px; }
+  .story .card::after { left: auto; right: calc(100% + 2px); width: 18px; }
+  .story .rail::before { left: var(--trunk); width: calc(var(--rail) - var(--trunk)); }
+  .masthead { gap: 14px; }
+  .masthead .emblem { width: 56px; height: 56px; }
+  .masthead h3 .px { width: calc(var(--w) * 3px); }
 }
 
 @media (max-width: 540px) {

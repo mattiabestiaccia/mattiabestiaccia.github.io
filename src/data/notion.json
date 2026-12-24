@@ -2,10 +2,12 @@
   "sections": [
     {
       "slug": "cyber-news",
-      "title": "Cyber news",
+      "title": "Falle e toppe",
+      "image": "patch",
+      "byline": "Scritta da un mio agente.",
       "lang": "it",
       "dataSource": "43a9f0fa-2cee-8153-97ea-000bd939095b",
-      "properties": { "stop": "Non pubblicare", "title": "Titolo", "date": "Data notizia", "id": "ID notizia" },
+      "properties": { "stop": "Non pubblicare", "title": "Titolo", "date": "Data notizia", "id": "ID notizia", "summary": "Riassunto" },
       "keep": ["Cosa cambia", "Aggiornamenti e fonti", "Bollettini e documentazione"],
       "drop": ["Bollettino o risposta originale", "Esito:"],
       "hold": ["Brus", "Bruscia", "Mattia", "bruscia95", "mattiabestiaccia", "p1-10841", "chatgpt.com", "chat.openai.com", "claude.ai/chat", "claude.ai/share", "claude.ai/project", "gemini.google.com/share", "gemini.google.com/app", "gemini.google.com/u", "g.co/gemini/share", "notion.so", "app.notion.com", "notion.site"]
