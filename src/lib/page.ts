@@ -1,6 +1,7 @@
 import { Fish } from './fish';
 import { Gaze } from './gaze';
 import { Glitch } from './glitch';
+import { keys } from './keys';
 import './controls';
 import { Portrait } from './portrait';
 import { type as write } from './typing';
@@ -245,3 +246,4 @@ const start = links.findIndex((link) => link.hash === location.hash);
 if (start > 0) { chosen = true; mark(start); }
 else if (!links.length) show(menu.querySelector<HTMLAnchorElement>('[aria-current]')!);
 measure();
+keys({ box: () => (wide.matches ? pane : document.documentElement), free: () => { chosen = false; }, step: move });
