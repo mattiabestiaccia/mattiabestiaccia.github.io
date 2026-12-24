@@ -1,0 +1,14 @@
+---
+import News from '../../../components/News.astro';
+import { everyLanguage } from '../../../lib/languages';
+import { inSection, published, sections } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const all = await published();
+  return sections
+    .map((section) => ({ section, posts: inSection(all, section.slug) }))
+    .filter(({ posts }) => posts.length)
+    .flatMap((props) => everyLanguage.map(({ lang, code }) => ({ params: { lang, topic: props.section.topic }, props: { ...props, code } })));
+}
+---
+<News {...Astro.props} />

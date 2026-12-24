@@ -3,8 +3,8 @@ import '../styles/global.css';
 
 import { languages, path, type Code } from '../lib/languages';
 
-interface Props { title: string; description: string; code?: Code }
-const { title, description, code } = Astro.props;
+interface Props { title: string; description: string; code?: Code; sub?: string }
+const { title, description, code, sub = '' } = Astro.props;
 const language = languages[code ?? 'en'];
 const full = (Object.keys(languages) as Code[]).filter((key) => !languages[key].dialect);
 
@@ -22,8 +22,8 @@ const fonts = '@font-face{font-family:"JetBrains Mono";font-weight:400;font-disp
     <meta name="theme-color" content="#c4efb8" />
     <link rel="canonical" href={url} />
     {language.dialect && <meta name="robots" content="noindex" />}
-    {code && !language.dialect && full.map((key) => <link rel="alternate" hreflang={languages[key].tag} href={new URL(path(key), Astro.site).href} />)}
-    {code && !language.dialect && <link rel="alternate" hreflang="x-default" href={new URL(path('en'), Astro.site).href} />}
+    {code && !language.dialect && full.map((key) => <link rel="alternate" hreflang={languages[key].tag} href={new URL(`${path(key)}${sub}`, Astro.site).href} />)}
+    {code && !language.dialect && <link rel="alternate" hreflang="x-default" href={new URL(`${path('en')}${sub}`, Astro.site).href} />}
     <meta property="og:type" content="website" />
     <meta property="og:url" content={url} />
     <meta property="og:title" content={title} />

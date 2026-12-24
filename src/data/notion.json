@@ -3,6 +3,8 @@
     {
       "slug": "cyber-news",
       "title": "Falle e toppe",
+      "topic": "cybersecurity",
+      "topicName": "Cybersecurity",
       "image": "patch",
       "byline": "Scritta da un mio agente.",
       "lang": "it",

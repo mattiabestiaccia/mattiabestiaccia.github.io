@@ -44,3 +44,5 @@ export function dayName(day: string, code: Code) {
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 export const path = (code: Code) => `/${languages[code].slug && `${languages[code].slug}/`}`;
+/** Per le pagine che esistono in ogni lingua: l'inglese sta alla radice. */
+export const everyLanguage = (Object.keys(languages) as Code[]).map((code) => ({ code, lang: languages[code].slug || undefined }));

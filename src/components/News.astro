@@ -1,0 +1,52 @@
+---
+// Le notizie di un tema: quelle dell'ultimo giorno, un nodo ciascuna, poi i giorni prima, chiusi.
+import Shell from './Shell.astro';
+import Row from './Row.astro';
+import PixelText from './PixelText.astro';
+import ThemeImage from './ThemeImage.astro';
+import NewsSearch from './NewsSearch.astro';
+import NewsList from './NewsList.astro';
+import { copy, dayName, type Code } from '../lib/languages';
+import { byDay, type Post, type Section } from '../lib/posts';
+import { rail } from '../lib/rail';
+import puffer from '../assets/puffer.svg?raw';
+
+interface Props { code: Code; section: Section; posts: Post[] }
+const { code, section, posts } = Astro.props;
+const t = copy[code];
+const [today, ...before] = byDay(posts);
+const track = rail(Array(1 + today.posts.length + before.length).fill('w'));
+---
+<Shell title={`${section.title}, Mattia Bruscia`} description={`${t.news}: ${section.topicName}`} code={code} sub={`news/${section.topic}/`}>
+  <div class="flow">
+    <Row cell={track.next()} kind="top">
+      <div class="masthead">
+        <ThemeImage name={section.image} />
+        <div>
+          <h2 class="t" lang={section.lang}><span class="sr">{section.title}</span><span class="ink" aria-hidden="true"><PixelText text={section.title} /></span></h2>
+          <p><time datetime={today.day}>{dayName(today.day, code)}</time></p>
+        </div>
+      </div>
+      <NewsSearch slug={section.slug} t={t} lang={section.lang} />
+    </Row>
+    {today.posts.map((post) => (
+      <Row cell={track.next()} kind="story">
+        <article class="card" lang={section.lang} dir="ltr">
+          <h3><a href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
+          {post.data.summary && <p>{post.data.summary}</p>}
+        </article>
+      </Row>
+    ))}
+    {before.map(({ day, posts }, i) => (
+      <Row cell={track.next()} kind="day">
+        {i === 0 && <h3 class="before">{t.newsBefore}</h3>}
+        <details>
+          <summary><time datetime={day}>{dayName(day, code)}</time><span class="quiet">{posts.length}</span></summary>
+          <NewsList posts={posts} lang={section.lang} />
+        </details>
+      </Row>
+    ))}
+    <div class="track" aria-hidden="true"><div class="veil"></div><div class="diver w" set:html={puffer} /></div>
+  </div>
+  <script>import '../lib/news';</script>
+</Shell>
