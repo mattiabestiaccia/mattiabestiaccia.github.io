@@ -69,6 +69,37 @@ test('una notizia che nomina Mattia o una chat si ferma', () => {
   assert.equal(publicText('# Cosa cambia\n[Prodotto](https://claude.ai/code)', 'T', section).held, null);
 });
 
+test('i riferimenti privati codificati si fermano anche con sequenze malformate', () => {
+  const redirect = 'https://www.google.com/url?q=https%3A%2F%2Fchatgpt.com%2Fshare%2F1';
+  for (const raw of [
+    `[Conversazione](${redirect})`,
+    '[Conversazione](https://claude.ai/%63hat/1)',
+    '[Conversazione](https://gemini.google.com/u/1/app/abc)',
+    '[Conversazione](https://example.com/?q=%FF%2Fchatgpt.com%2Fc%2F1&bad=%xx)',
+    `![Fonte [Conversazione](${redirect})](https://prod-files-secure.s3.us-west-2.amazonaws.com/a.png)`,
+    `### 2026-12-24 [Conversazione](${redirect})`,
+    `<code>${redirect}</code>`,
+  ]) {
+    assert.match(publicText(`# Cosa cambia\n${raw}`, 'T', section).held, /private/, raw);
+  }
+  assert.match(publicText('# Cosa cambia\nTesto.', redirect, section).held, /private/);
+  assert.match(publicText('# Cosa cambia\nTesto.', 'T', section, 'notizia-%4Dattia').held, /private/);
+  assert.equal(publicText('# Cosa cambia\nEsempio non privato: %FF%xx.', 'T', section).held, null);
+});
+
+test('il filtro scarta le etichette anche dopo un segno di minore letterale', () => {
+  for (const raw of [
+    '- Versioni \\< 4.1 esposte\n- Esito: riservato, <b>telefono</b> aggiornato',
+    'Versioni \\< 4.1. Esito: riservato, vedi <b>nota</b>.',
+    '```\n< in\nEsito: riservato\n> out\n```',
+    '<b>Esito</b>: riservato.',
+  ]) {
+    const { body, held } = publicText(`# Cosa cambia\nTesto pubblico.\n\n${raw}`, 'T', section);
+    assert.equal(held, null, raw);
+    assert.equal(body, '<h2>Cosa cambia</h2>\n<p>Testo pubblico.</p>', raw);
+  }
+});
+
 test('il tracciamento di un indirizzo pubblico non ferma la notizia', () => {
   const { body, held } = publicText([
     '# Cosa cambia',
@@ -134,6 +165,29 @@ test('i formati sconosciuti fermano la voce senza perdere testo in silenzio', ()
   }
 });
 
+test('le varianti Markdown fuori formato fermano la voce', () => {
+  for (const raw of [
+    '~~~\nTesto\n~~~',
+    '* Una voce',
+    '+ Una voce',
+    '- Una voce\n+ Un’altra voce',
+    '[Fonte](https://example.com/a "Titolo")',
+    '[Fonte](<https://example.com/a> \'Titolo\')',
+    '![Schema](https://prod-files-secure.s3.us-west-2.amazonaws.com/a.png "Titolo")',
+    '## Aggiornamenti e fonti ##\nTesto.',
+  ]) {
+    assert.deepEqual(publicText(`# Cosa cambia\nPrima.\n\n${raw}`, 'T', section),
+      { body: '', images: [], held: 'uses a format the site does not know' }, raw);
+  }
+  assert.match(publicText('## Note interne\n~~~\n# Cosa cambia\nTesto privato.', 'T', section).held, /format/);
+});
+
+test('il segno di minore nelle versioni viene reso come testo', () => {
+  const { body, held } = publicText('# Cosa cambia\nVersioni < 4.1, <4.2 e <=5. A parte \\<b>.', 'T', section);
+  assert.equal(held, null);
+  assert.equal(body, '<h2>Cosa cambia</h2>\n<p>Versioni &lt; 4.1, &lt;4.2 e &lt;=5. A parte &lt;b&gt;.</p>');
+});
+
 test('paragrafi colorati ed elenchi usano solo i tag di uscita previsti', () => {
   const source = [
     '# Cosa cambia', '<p color="red">Aggiorna <b>subito</b> e usa <i>un riavvio</i>.<br>Verifica & conferma.</p>',
@@ -162,7 +216,7 @@ test('il codice resta letterale e un recinto escluso si scarta per intero', () =
   const code = ['````bash', '# aggiorna', '', 'a < b', '[k]: 1', '<iframe src="x">', '```', '````'].join('\n');
   const source = [
     '## Cosa cambia', code, 'Poi usa `<iframe>` e ``un ` letterale``.',
-    '~~~txt\nEsito: scarta il recinto\n\n# Cosa cambia\nPrivato.\n~~~',
+    '```txt\nEsito: scarta il recinto\n\n# Cosa cambia\nPrivato.\n```',
     '## Aggiornamenti e fonti', 'Ultimo testo.',
   ].join('\n\n');
   assert.equal(publicText(source, 'T', section).body, [
@@ -211,7 +265,7 @@ const imageHost = 'https://prod-files-secure.s3.us-west-2.amazonaws.com';
 const texts = {
   p1: [
     '# Cosa cambia', 'Testo.',
-    '![Fonte: [BC](https://bc.example/x)](' + imageHost + '/a.png?X-Amz-Signature=1 "Titolo")',
+    '![Fonte: [BC](https://bc.example/x)](' + imageHost + '/a.png?X-Amz-Signature=1)',
     '<image source="' + imageHost + '/a.png?X-Amz-Signature=2">Figura [1] & "C:\\.ssh"</image>',
     '![Figura [2]](<https://file.notion.so/a.png?signature=3>)',
     '## Aggiornamenti e fonti', '### 2026-12-16',

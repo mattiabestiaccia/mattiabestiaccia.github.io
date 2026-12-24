@@ -59,7 +59,7 @@ for (const section of sections) {
   await rm(folder, { recursive: true, force: true });
   await mkdir(folder, { recursive: true });
   const names = new Set();
-  // Il registro è pubblico: di una voce fermata si scrive solo l'identificativo della pagina.
+  // Il registro pubblico riporta l'ID della pagina e un motivo fisso, senza testo della voce.
   const hold = (page, why) => console.log(`::warning::${section.slug}: page ${slug(page.id)} ${why}, not published`);
 
   for (const page of await chosen(section)) {
