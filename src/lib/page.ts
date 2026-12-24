@@ -2,7 +2,6 @@ import { Fish } from './fish';
 import { Gaze } from './gaze';
 import { Glitch } from './glitch';
 import './controls';
-import './news';
 import { Portrait } from './portrait';
 import { type as write } from './typing';
 
