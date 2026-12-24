@@ -5,15 +5,15 @@ import { prepare, search } from './search.js';
 interface Page {
   /** L'elemento che scorre. */
   box: () => Element;
-  /** Dopo uno scorrimento l'indice torna a seguire la pagina. */
-  free?: () => void;
+  /** Scorre la pagina e fa tornare l'indice a seguirla; senza, scorre `box`. */
+  scroll?: (by: number) => void;
   /** Va avanti o indietro nell'indice. */
   step?: (by: number) => void;
 }
 interface Command { title: string; text?: string; run: () => void }
 const editable = 'input, textarea, select, [contenteditable]';
 
-export function keys({ box, free, step }: Page) {
+export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'instant' }), step }: Page) {
   const badge = document.querySelector<HTMLElement>('.mode');
   const help = document.querySelector<HTMLDialogElement>('.help');
   const line = document.querySelector<HTMLDialogElement>('.command');
@@ -44,7 +44,6 @@ export function keys({ box, free, step }: Page) {
     wait('');
   }
 
-  const scroll = (top: number) => { free?.(); box().scrollBy({ top, behavior: 'instant' }); };
   /** L'altro ramo dell'indice, se c'è. */
   const branch = (by: number) => {
     const all = [...document.querySelectorAll<HTMLAnchorElement>('.menu .branch')];

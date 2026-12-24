@@ -150,6 +150,31 @@ function adjacentLink(step: number) {
   return index[index.findIndex((link) => link.hasAttribute('aria-current')) + step];
 }
 
+function move(step: number) {
+  const now = index.findIndex((link) => link.hasAttribute('aria-current'));
+  const link = index[Math.max(0, Math.min(index.length - 1, now + step))];
+  if (!link || link === index[now]) return;
+  if (link.dataset.section) go(links.indexOf(link));
+  else location.assign(link.href);
+}
+
+/** Completa subito un salto ancora in corso, e da lì l'indice torna a seguire la pagina. */
+function settle() {
+  const section = chosen ? sections[links.findIndex((link) => link.hasAttribute('aria-current'))] : undefined;
+  section?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  chosen = false;
+  return section;
+}
+
+function scrollPage(by: number, box: Element = pane) {
+  const section = settle();
+  const top = box.scrollTop + by;
+  const land = () => box.scrollTo({ top, behavior: 'instant' });
+  // Il browser può ancora applicare uno spostamento dell'animazione appena interrotta.
+  if (section) requestAnimationFrame(() => { if (!chosen) land(); });
+  else land();
+}
+
 let waiting = false;
 function refresh() {
   if (waiting) return;
@@ -217,33 +242,21 @@ document.addEventListener('keydown', (event) => {
     return;
   }
   if (!wide.matches) return;
-  const section = chosen ? sections[links.findIndex((link) => link.hasAttribute('aria-current'))] : undefined;
-  section?.scrollIntoView({ behavior: 'instant', block: 'start' });
-  chosen = false;
-  if (pane.contains(target)) return;
-  event.preventDefault();
-  const top = pane.scrollTop + step * 40;
-  if (section) {
-    // Il browser può ancora applicare uno spostamento dell'animazione appena interrotta.
-    requestAnimationFrame(() => {
-      if (!chosen) pane.scrollTop = top;
-    });
-  } else {
-    pane.scrollTop = top;
+  if (pane.contains(target)) {
+    settle(); // da qui scorre il browser
+    return;
   }
+  event.preventDefault();
+  scrollPage(step * 40);
 });
 
 document.querySelectorAll<HTMLButtonElement>('.kb button').forEach((button) => {
-  button.addEventListener('click', () => {
-    const link = adjacentLink(Number(button.dataset.step));
-    if (!link) return;
-    if (link.dataset.section) go(links.indexOf(link));
-    else location.assign(link.href);
-  });
+  button.addEventListener('click', () => move(Number(button.dataset.step)));
 });
 
 const start = links.findIndex((link) => link.hash === location.hash);
 if (start > 0) { chosen = true; mark(start); }
 else if (!links.length) show(menu.querySelector<HTMLAnchorElement>('[aria-current]')!);
 measure();
-keys({ box: () => (wide.matches ? pane : document.documentElement), free: () => { chosen = false; }, step: move });
+const scroller = () => (wide.matches ? pane : document.documentElement);
+keys({ box: scroller, scroll: (by) => scrollPage(by, scroller()), step: move });

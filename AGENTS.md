@@ -12,7 +12,7 @@ npm run preview         # serve dist/
 npm test                # prove dello script di Notion, della ricerca e dei tasti
 ```
 
-Le prove automatiche coprono lo script di Notion e la ricerca nelle notizie (`npm test`). Per il resto la prova è `npm run build`, poi la pagina guardata nel browser (computer e telefono, tema chiaro e scuro).
+Le prove automatiche coprono lo script di Notion, la ricerca nelle notizie e i tasti (`npm test`). Per il resto la prova è `npm run build`, poi la pagina guardata nel browser (computer e telefono, tema chiaro e scuro).
 
 ## Pubblicazione
 
