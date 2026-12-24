@@ -419,10 +419,22 @@ html:not(.js) .search { display: none; }
 .story .card::after, .story .rail::before { content: ""; position: absolute; top: 26px; height: 4px; background: var(--green); }
 .story .card::after { left: calc(100% + 2px); width: 40px; }
 .story .rail::before { top: calc(var(--y) - 2px); left: 0; width: var(--trunk); }
+.day { position: relative; isolation: isolate; }
 .day .body { padding-block: 0; }
 .day .rail { --y: 24px; }
 .day:has(.before) .rail { --y: 78px; }
 .day .rail .n { width: 10px; height: 10px; left: calc(var(--x) - 5px); top: calc(var(--y) - 5px); }
+.day:has(details[open]) .rail .l.to { bottom: 0; }
+.day .news .n {
+  position: absolute;
+  z-index: 1;
+  right: calc(var(--rail) - var(--x) - 5px);
+  margin-top: 7px;
+  width: 10px;
+  height: 10px;
+  background: var(--k);
+  outline: 4px solid var(--shade);
+}
 .before { padding: 24px 0 6px; font-size: 17px; line-height: 24px; }
 details { border-top: 2px solid var(--edge); }
 summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-weight: 700; cursor: pointer; }
@@ -505,6 +517,7 @@ details .news { margin: 4px 0 24px; }
   .story .card { padding: 14px; }
   .story .card::after { left: auto; right: calc(100% + 2px); width: 18px; }
   .story .rail::before { left: var(--trunk); width: calc(var(--rail) - var(--trunk)); }
+  .day .news .n { right: auto; left: calc(var(--x) - 5px); outline-width: 2px; }
   .masthead { gap: 14px; }
   .masthead .emblem { width: 56px; height: 56px; }
   .masthead .t .px { width: calc(var(--w) * 3px); }

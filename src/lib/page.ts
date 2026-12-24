@@ -69,7 +69,7 @@ function measure() {
   const box = wide.matches ? pane : document.documentElement;
   const half = box.clientHeight / 2;
   const middle = (el: Element) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2 - rect.top; };
-  const nodes = [...flow.querySelectorAll('.row:not([hidden]) .n')].map((el) => ({
+  const nodes = [...flow.querySelectorAll('.row:not([hidden]) .n:not(details:not([open]) *)')].map((el) => ({
     y: middle(el), lane: ['w', 'r', 'p'].find((lane) => el.classList.contains(lane))!,
   }));
   const list: Stop[] = [...nodes];
@@ -164,6 +164,7 @@ function refresh() {
 pane.addEventListener('scroll', refresh, { passive: true });
 addEventListener('scroll', refresh, { passive: true });
 if (flow) new ResizeObserver(measure).observe(flow);
+flow?.addEventListener('toggle', measure, true);
 addEventListener('resize', measure);
 for (const type of ['wheel', 'touchmove', 'pointerdown']) {
   pane.addEventListener(type, () => { chosen = false; }, { passive: true });

@@ -8,6 +8,7 @@ const { posts, lang } = Astro.props;
 <ul class="news" lang={lang} dir="ltr">
   {posts.map((post) => (
     <li>
+      <i class="n w" aria-hidden="true"></i>
       <h4><a href={`/posts/${post.id}/`}>{post.data.title}</a></h4>
       {post.data.summary && <p>{post.data.summary}</p>}
     </li>
