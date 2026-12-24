@@ -1,4 +1,4 @@
-// Quando il pesce arriva all'altezza di un titolo, la scritta si disturba: un effetto a caso, poi pausa.
+// Quando il pesce arriva all'altezza di un titolo, la scritta si disturba per un po', poi si ferma.
 const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
 const int = (low: number, high: number) => Math.round(low + Math.random() * (high - low));
 const COLOURS = ['var(--green)', 'var(--lilac)', 'var(--violet)'];
@@ -68,11 +68,33 @@ const EFFECTS: Effect[] = [
   },
 ];
 
+/** A ogni visita tocca all'effetto successivo, per il nome e per i titoli. */
+function turn(): Effect {
+  let index = int(0, EFFECTS.length - 1);
+  try {
+    index = (Number(localStorage.getItem('glitch') ?? index - 1) + 1) % EFFECTS.length || 0;
+    localStorage.setItem('glitch', String(index));
+  } catch { /* senza memoria l'effetto è a caso */ }
+  return EFFECTS[index];
+}
+const effect = turn();
+
 export class Glitch {
   private timer = 0;
-  private last?: Effect;
 
   constructor(private calm: MediaQueryList) {}
+
+  /** Un disturbo ogni tanto, senza fine e senza legame con lo scorrimento. */
+  always(ink: HTMLElement) {
+    window.setTimeout(() => {
+      this.burst(ink);
+      this.always(ink);
+    }, int(3000, 7000));
+  }
+
+  private burst(ink: HTMLElement) {
+    if (!document.hidden && !this.calm.matches) effect(ink);
+  }
 
   /** Accende il disturbo sul titolo dato; senza titolo lo spegne. */
   on(title?: HTMLElement) {
@@ -81,8 +103,7 @@ export class Glitch {
     if (!ink || this.calm.matches) return;
     let left = 5; // poi si ferma, per non disturbare chi legge
     const burst = () => {
-      this.last = pick(EFFECTS.filter((effect) => effect !== this.last));
-      if (!document.hidden) this.last(ink);
+      this.burst(ink);
       if (--left) this.timer = window.setTimeout(burst, int(1400, 3200));
     };
     this.timer = window.setTimeout(burst, 280);
