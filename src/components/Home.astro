@@ -168,7 +168,6 @@ const track = rail([
           {news.map((feed) => (
             <Row cell={track.next()} when={month(feed.posts[0].data.date.toISOString().slice(0, 7))}>
               <h3><a href={`/posts/${feed.slug}/`}>{feed.title}</a></h3>
-              <p lang={feed.lang} dir="auto">{feed.note}</p>
               <ul class="news" lang={feed.lang} dir="auto">{feed.posts.map((post) => <li><a href={`/posts/${post.id}/`}>{post.data.title}</a></li>)}</ul>
             </Row>
           ))}
