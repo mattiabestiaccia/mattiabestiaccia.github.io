@@ -56,7 +56,7 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
 /* Impianto: tre riquadri a sinistra, il contenuto a destra, la barra in fondo. */
 .app {
   display: grid;
-  grid-template: auto 1fr auto auto / 320px minmax(0, 1fr);
+  grid-template: auto 1fr auto / 320px minmax(0, 1fr);
   gap: 12px;
   height: 100vh;
   height: 100dvh;
@@ -64,10 +64,11 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
 }
 .pane { border: 2px solid var(--edge); padding: 20px; }
 
-.id { position: relative; min-height: 316px; padding-bottom: 0; background: var(--lilac); --ink: #1f2c1e; --paper: #effbea; color: var(--ink); }
+.id { position: relative; min-height: 316px; padding-bottom: 0; background: var(--lilac); --ink: #1f2c1e; --paper: #effbea; --violet: #5b3fa8; --green: #2f7a3b; color: var(--ink); }
+.id :focus-visible { outline-color: var(--ink); }
 .id h1 .px { width: 181px; }
 .id h1 .px + .px { width: 205px; margin-top: 10px; }
-.role { margin-top: 116px; padding-bottom: 20px; font-weight: 700; }
+.role { margin-top: 86px; padding-bottom: 8px; font-weight: 700; }
 .io { position: absolute; right: 0; bottom: 0; width: 156px; }
 
 .menu { padding: 8px 0; overflow: auto; }
@@ -76,12 +77,18 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
 .menu a:hover { background: var(--leaf-hover); }
 .menu a[aria-current] { background: var(--fill); color: #fff; font-weight: 700; }
 .menu a[aria-current]:focus-visible { outline-color: var(--leaf); }
-.hi { display: flex; flex-wrap: wrap; column-gap: 24px; align-content: start; }
-.hi p { padding: 3px 0; }
-.hi .mail { flex-basis: 100%; }
+.icon { flex: none; fill: currentColor; }
+.nets { display: flex; margin: 0 0 14px -6px; }
+.nets a { display: grid; place-items: center; width: 36px; height: 40px; }
+.nets a:hover { background: var(--ink); color: var(--lilac); }
+.note + h3 { margin-top: 36px; }
+.body > .contacts li { margin: 0; }
+.contacts { display: grid; grid-template-columns: repeat(auto-fill, min(240px, 100%)); gap: 4px 40px; }
+.contacts a { display: flex; align-items: center; gap: 12px; min-height: 40px; text-decoration: none; }
+.contacts span { border-bottom: 2px solid currentColor; overflow-wrap: anywhere; }
 
 /* Contenuti in una pagina sola, con la colonna della timeline a destra. */
-.det { grid-area: 1 / 2 / 4; min-height: 0; padding: 0; overflow: auto; background: var(--paper); }
+.det { grid-area: 1 / 2 / 3; min-height: 0; padding: 0; overflow: auto; background: var(--paper); }
 .det:focus { outline: 0; }
 .flow { --rail: 316px; --trunk: 40px; --fish: 68px; --head: 72px; position: relative; min-height: 100%; }
 .flow::before {
@@ -206,7 +213,8 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 .keys a { padding: 8px 0; }
 .keys :focus-visible { outline-color: var(--lilac); }
 .kb { margin-right: auto; }
-kbd { padding: 1px 8px; background: #cbb8f7; color: #1f2c1e; font: inherit; }
+.kb button { min-width: 32px; min-height: 32px; border: 0; background: #cbb8f7; color: #1f2c1e; font: inherit; cursor: pointer; }
+.kb button:hover { background: #effbea; }
 
 /* Disegni: d inchiostro, a viola, l lilla, w chiaro, y raggiera, g verde. */
 .scena { width: 100%; max-width: 560px; height: auto; margin: 22px 0 14px; }
@@ -220,6 +228,33 @@ kbd { padding: 1px 8px; background: #cbb8f7; color: #1f2c1e; font: inherit; }
 
 /* Ritratto: quattro pose dei ciuffi, una alla volta, e quadratini che si perdono. */
 .io { overflow: visible; }
+/* Dentro gli occhiali: pupille e palpebre, spostate da gaze.ts. A riposo il disegno è quello di partenza. */
+.pupil { transform: var(--look, none); }
+.lid { transform: var(--lid, none); }
+.brow2, .brow3 { display: none; }
+.io[data-mood="up"] .brow, .io[data-mood="wow"] .brow { transform: translateY(-1px); }
+.io[data-mood="frown"] .brow { transform: translate(-1px, 1px); }
+.io[data-mood="wow"] .brow2, .io[data-mood="frown"] .brow3 { display: inline; }
+/* Il puntatore si avvicina: occhi grandi, poi asterischi e tremore; sopra un occhio, quell'occhio si chiude. */
+.big, .r2, .star, .shut { display: none; }
+.io[data-near] .big { display: inline; }
+.io[data-near]:not([data-near="near"]) :is(.r2, .star) { display: inline; }
+.io[data-near]:not([data-near="near"]) .dot { display: none; }
+.io[data-near]:not([data-near="near"]) .big { animation: shiver 0.16s steps(1) infinite; }
+.io .right { animation-delay: -0.08s; }
+.left .gaze { transform: var(--left, none); }
+.right .gaze { transform: var(--right, none); }
+.io[data-near="left"] .left .gaze, .io[data-near="right"] .right .gaze { display: none; }
+.io[data-near="left"] .left .shut, .io[data-near="right"] .right .shut { display: inline; }
+@keyframes shiver { 0% { transform: translate(-1px, 0); } 25% { transform: translate(0, 1px); } 50% { transform: translate(1px, 0); } 75% { transform: translate(0, -1px); } }
+.eye { display: none; }
+.io[data-fear="1"] .f1, .io[data-fear="2"] .f2, .io[data-fear="3"] .f3 { display: inline; }
+.head { transform-origin: 36px 46px; }
+.io[data-shaking][data-fear="1"] .head { animation: fret 0.5s steps(3) infinite; }
+.io[data-shaking][data-fear="2"] .head { animation: fret 0.3s steps(3) infinite; }
+.io[data-shaking][data-fear="3"] .head { animation: panic 0.18s steps(2) infinite; }
+@keyframes fret { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes panic { 0%, 100% { transform: translate(-1px, 0) rotate(-4deg); } 50% { transform: translate(1px, -1px) rotate(4deg); } }
 .ciuffo { opacity: 0; animation: ciuffo 1.4s step-end infinite; }
 .c1 { animation-delay: -1.05s; }
 .c2 { animation-delay: -0.7s; }
@@ -246,7 +281,9 @@ kbd { padding: 1px 8px; background: #cbb8f7; color: #1f2c1e; font: inherit; }
 
 /* Titoli: .ink è la scritta, i cloni del glitch le si sovrappongono. */
 .ink { position: relative; display: block; width: fit-content; max-width: 100%; }
-.ink .tx { display: block; font-size: 48px; font-weight: 700; line-height: 1.15; }
+.id .ink { --lilac: #effbea; } /* sul lilla della testata un'eco lilla non si vedrebbe */
+.ink span { display: block; }
+.ink .tx { font-size: 48px; font-weight: 700; line-height: 1.15; }
 .ink .ghost { position: absolute; inset: 0; pointer-events: none; }
 .ink .bit { position: absolute; background: currentColor; pointer-events: none; }
 
@@ -254,14 +291,15 @@ kbd { padding: 1px 8px; background: #cbb8f7; color: #1f2c1e; font: inherit; }
 [dir="rtl"] .app, [dir="rtl"] .menu ul, [dir="rtl"] .languages { direction: ltr; }
 [dir="rtl"] :is(.menu a, .body, .date, .leg, .kb, .keys > a) { direction: rtl; }
 [dir="rtl"] .leg li::before { margin: 0 0 0 8px; }
-[dir="rtl"] .hi { text-align: right; }
 
 /* Barra: tema e lingua. */
 .tool { display: inline-flex; align-items: center; gap: 8px; min-width: 40px; min-height: 40px; padding: 4px 8px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .tool:hover { background: color-mix(in srgb, var(--bar-text) 18%, transparent); }
 .theme svg { width: 18px; height: 18px; margin: auto; }
 :root:not([data-theme="dark"]) .sun, [data-theme="dark"] .moon { display: none; }
-.emblem { width: 32px; height: 32px; flex: none; background: #dcf5d3; }
+.pick { border: 2px solid currentColor; }
+.pick .short { display: none; }
+.emblem { flex: none; background: #dcf5d3; }
 .emblem .d { fill: #1f2c1e; } .emblem .a { fill: #5b3fa8; } .emblem .l { fill: #cbb8f7; } .emblem .y { fill: #9c86d8; }
 .emblem .w { fill: #fffff8; } .emblem .g { fill: #2f7a3b; } .emblem .s { fill: #8fd07f; }
 .languages {
@@ -272,6 +310,7 @@ kbd { padding: 1px 8px; background: #cbb8f7; color: #1f2c1e; font: inherit; }
   background: var(--paper);
   color: var(--ink);
 }
+.languages :focus-visible { outline-color: var(--violet); }
 .languages::backdrop { background: rgb(11 16 12 / 0.6); }
 .languages header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .languages h2 { font-size: 20px; }
@@ -348,13 +387,10 @@ kbd { padding: 1px 8px; background: #cbb8f7; color: #1f2c1e; font: inherit; }
 /* Schermi bassi: la colonna di sinistra si stringe. */
 @media (min-width: 1101px) and (max-height: 890px) {
   .id { min-height: 236px; }
-  .role { margin-top: 56px; }
+  .role { margin-top: 26px; }
   .io { width: 100px; }
   .menu { padding: 6px 0; }
   .menu a { padding: 2px 20px; }
-  .hi { column-gap: 12px; padding: 6px 18px; font-size: 14px; }
-  .hi p { padding: 1px 0; }
-  .hi .net { display: none; }
 }
 
 @media (max-width: 1100px) {
@@ -363,7 +399,7 @@ kbd { padding: 1px 8px; background: #cbb8f7; color: #1f2c1e; font: inherit; }
   .id { min-height: 0; padding: 24px 18px 0; }
   .id h1 .px { width: min(62vw, 300px); }
   .id h1 .px + .px { width: min(71vw, 340px); }
-  .role { margin-top: 122px; }
+  .role { margin-top: 92px; }
   .io { width: 130px; }
   .menu { position: sticky; top: 0; z-index: 2; padding: 0; background: var(--leaf); }
   .menu ul { display: flex; overflow-x: auto; }
@@ -375,7 +411,6 @@ kbd { padding: 1px 8px; background: #cbb8f7; color: #1f2c1e; font: inherit; }
   .languages a { gap: 8px; padding: 6px; }
   .languages .emblem { width: 48px; height: 48px; }
   .note { grid-template-columns: 1fr; }
-  .tool b { display: none; }
   .keys { gap: 10px; padding: 6px 12px; font-size: 15px; }
   .ink .tx { font-size: 38px; }
   .diver .shout { left: 40%; }
@@ -400,14 +435,25 @@ kbd { padding: 1px 8px; background: #cbb8f7; color: #1f2c1e; font: inherit; }
   .track { inset: 0 auto 0 0; }
 }
 
+@media (max-width: 540px) {
+  .pick .name { display: none; }
+  .pick .short { display: inline; }
+}
+
+@media (max-width: 430px) {
+  .keys { gap: 6px; padding: 6px 8px; font-size: 14px; }
+  .pick { gap: 5px; padding: 4px 5px; }
+}
+
 @media (max-width: 380px) {
+  .keys { font-size: 13px; }
   .languages { font-size: 14px; }
   .languages .emblem { width: 40px; height: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .im, .ciuffo, .bolla, .fish .jig, .fish .trick { animation: none !important; }
+  .im, .ciuffo, .bolla, .io .head, .io .big, .fish .jig, .fish .trick { animation: none !important; }
   .diver, .veil { transition: none; }
   .shout, .cursor, .js .typed:not(.on) { animation: none; }
   .c0 { opacity: 1; }

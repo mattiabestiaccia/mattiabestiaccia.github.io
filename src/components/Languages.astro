@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import emblems from '../data/emblems.json';
 import { copy, languages, path, type Code } from '../lib/languages';
 
@@ -8,8 +9,10 @@ const t = copy[code];
 const codes = Object.keys(languages) as Code[];
 ---
 <button class="tool pick" type="button" aria-haspopup="dialog" aria-label={`${t.lang}: ${languages[code].name}`}>
-  <svg class="emblem" viewBox="0 0 16 16" aria-hidden="true" set:html={emblems[code]} />
-  <b aria-hidden="true">{languages[code].short}</b>
+  <Icon name="globe" />
+  <span class="name" aria-hidden="true">{t.lang}: <b>{languages[code].name}</b></span>
+  <b class="short" aria-hidden="true">{languages[code].short}</b>
+  <Icon name="caret" />
 </button>
 <dialog class="languages" aria-labelledby="languages-title">
   <header>

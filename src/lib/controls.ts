@@ -16,7 +16,21 @@ theme.addEventListener('click', () => {
 paint();
 
 const dialog = document.querySelector<HTMLDialogElement>('.languages')!;
-document.querySelector('.pick')!.addEventListener('click', () => dialog.showModal());
+const choices = [...dialog.querySelectorAll<HTMLAnchorElement>('li a')];
+document.querySelector('.pick')!.addEventListener('click', () => {
+  dialog.showModal();
+  choices.find((link) => link.hasAttribute('aria-current'))!.focus();
+});
+// Le frecce spostano la scelta nella griglia; Invio apre la lingua.
+dialog.addEventListener('keydown', (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const columns = getComputedStyle(dialog.querySelector('ul')!).gridTemplateColumns.split(' ').length;
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }[event.key];
+  if (!step) return;
+  event.preventDefault();
+  const now = choices.indexOf(document.activeElement as HTMLAnchorElement);
+  choices[now < 0 ? 0 : now + step]?.focus();
+});
 dialog.querySelector('.shut')!.addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', (event) => {
   if (event.target === dialog) dialog.close();

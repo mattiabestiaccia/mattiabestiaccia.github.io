@@ -1,0 +1,10 @@
+---
+// Un'icona a pixel: ogni riga di icons.json è una riga del disegno, «#» è un pixel pieno.
+import icons from '../data/icons.json';
+
+interface Props { name: keyof typeof icons }
+const { name } = Astro.props;
+const rows = icons[name];
+const path = rows.flatMap((row, y) => [...row.matchAll(/#+/g)].map((run) => `M${run.index} ${y}h${run[0].length}v1h-${run[0].length}z`)).join('');
+---
+<svg class="icon" viewBox={`0 0 ${rows[0].length} ${rows.length}`} width={rows[0].length * 2} height={rows.length * 2} aria-hidden="true"><path d={path} /></svg>

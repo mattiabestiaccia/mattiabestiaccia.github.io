@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Row from './Row.astro';
 import Title from './Title.astro';
 import PixelText from './PixelText.astro';
+import Icon from './Icon.astro';
 import Languages from './Languages.astro';
 import { copy, dateTag, languages, type Code, type Copy } from '../lib/languages';
 import { inSection, published, sectionOf, sections as feeds } from '../lib/posts';
@@ -20,6 +21,17 @@ const month = (date: string) => new Intl.DateTimeFormat(dateTag(code), { month: 
 
 const cv = '/CV-Mattia-Bruscia-EN.pdf';
 const mail = `mailto:${site.email}`;
+const handle = (url: string) => url.split('/').pop()!;
+const platforms = [
+  { icon: 'linkedin', name: 'LinkedIn', url: site.linkedin, text: handle(site.linkedin) },
+  { icon: 'github', name: 'GitHub', url: site.github, text: handle(site.github) },
+  { icon: 'x', name: 'X', url: site.x, text: `@${handle(site.x)}` },
+  ...site.instagram.map((name) => ({ icon: 'instagram', name: 'Instagram', url: `https://www.instagram.com/${name}/`, text: `@${name}` } as const)),
+] as const;
+const contacts = [
+  { icon: 'mail', name: 'Email', url: mail, text: site.email },
+  ...platforms,
+] as const;
 const sections = ['about', 'method', 'skills', 'projects', 'work', 'papers', 'study', 'posts'] as const;
 const method = ([['m1', 'm1t'], ['m2', 'm2t'], ['m3', 'm3t'], ['m4', 'm4t']] as const);
 const all = await published();
@@ -53,22 +65,17 @@ const track = rail([
 <BaseLayout title={`Mattia Bruscia, ${site.role}`} description={t.lead} code={code}>
   <div class="app" data-shouts={JSON.stringify(languages[code].dialect ? t.shouts : [])}>
     <header class="id pane">
-      <h1><span class="sr">Mattia Bruscia</span><PixelText text="Mattia" /><PixelText text="Bruscia" /></h1>
+      <h1><span class="sr">Mattia Bruscia</span><span class="ink" aria-hidden="true"><span><PixelText text="Mattia" /><PixelText text="Bruscia" /></span></span></h1>
       <p class="role">{site.role}</p>
+      <ul class="nets" aria-label={t.contact}>
+        {platforms.slice(0, 4).map(({ icon, name, url }) => <li><a href={url} aria-label={name} title={name}><Icon name={icon} /></a></li>)}
+      </ul>
       <Fragment set:html={portrait} />
     </header>
 
     <nav class="menu pane" aria-label={t.change}>
       <ul>{sections.map((id) => <li><a href={`#${id}`}>{t[id]}</a></li>)}</ul>
     </nav>
-
-    <section class="hi pane" aria-label={t.contact}>
-      <p class="mail"><a href={mail}>{site.email}</a></p>
-      <p><a href={site.linkedin}>LinkedIn</a></p>
-      <p><a href={site.github}>GitHub</a></p>
-      <p><a href={site.x} aria-label="X @bruscia95">X</a></p>
-      {site.instagram.map((name, i) => <p><a href={`https://www.instagram.com/${name}/`} aria-label={`Instagram @${name}`}>{i === 0 && <span class="net">Instagram </span>}@{name}</a></p>)}
-    </section>
 
     <main class="det pane" tabindex="-1">
       <div class="flow">
@@ -180,6 +187,10 @@ const track = rail([
               <button type="submit">{t.send}</button>
               <p class="full result" role="status"></p>
             </form>
+            <h3 id="contacts">{t.contact}</h3>
+            <ul class="contacts" aria-labelledby="contacts">
+              {contacts.map(({ icon, name, url, text }) => <li><a href={url} aria-label={`${name} ${text}`} dir="ltr"><Icon name={icon} /><span>{text}</span></a></li>)}
+            </ul>
           </Row>
         </section>
 
@@ -188,7 +199,7 @@ const track = rail([
     </main>
 
     <footer class="keys">
-      <p class="kb"><kbd>↑</kbd> <kbd>↓</kbd> {t.change}</p>
+      <p class="kb"><button type="button" data-step="-1" aria-label={`↑ ${t.change}`}>↑</button> <button type="button" data-step="1" aria-label={`↓ ${t.change}`}>↓</button> {t.change}</p>
       <button class="tool theme" type="button" data-dark={t.dark} data-light={t.light} aria-label={t.dark}>
         <svg class="moon" viewBox="0 0 9 9" aria-hidden="true"><path d="M3 0h3v1h-3zM2 1h2v1h-2zM1 2h3v1h-3zM0 3h4v2h-4zM0 5h5v1h-5zM1 6h8v1h-8zM2 7h6v1h-6zM3 8h4v1h-4z" /></svg>
         <svg class="sun" viewBox="0 0 9 9" aria-hidden="true"><path d="M4 0h1v1h-1zM1 1h1v1h-1zM7 1h1v1h-1zM3 2h3v1h-3zM2 3h5v3h-5zM0 4h1v1h-1zM8 4h1v1h-1zM3 6h3v1h-3zM1 7h1v1h-1zM7 7h1v1h-1zM4 8h1v1h-1z" /></svg>
@@ -201,8 +212,10 @@ const track = rail([
 
   <script>
     import { Fish } from '../lib/fish';
+    import { Gaze } from '../lib/gaze';
     import { Glitch } from '../lib/glitch';
     import '../lib/controls';
+    import { Portrait } from '../lib/portrait';
     import { type as write } from '../lib/typing';
 
     // Una pagina sola: menu e frecce portano alla sezione, lo scorrimento fa avanzare la timeline.
@@ -241,7 +254,10 @@ const track = rail([
     swimmer.speak(words, diver);
     scene.speak(words, document.querySelector<HTMLElement>('.stage')!);
     scene.perform();
+    const self = new Portrait(document.querySelector<SVGElement>('.io')!);
+    new Gaze(document.querySelector<SVGElement>('.io')!, calm);
     const glitch = new Glitch(calm);
+    new Glitch(calm).always(document.querySelector<HTMLElement>('.id .ink')!);
     write([...document.querySelectorAll<HTMLElement>('.typed')], calm);
     swimmer.breathe();
 
@@ -264,7 +280,7 @@ const track = rail([
         if (y > nodes[0].y + 60) list.push({ y, lane: 'w', title: el });
         else list[0] = { ...list[0], title: el };
       }
-      for (const el of flow.querySelectorAll('.scena, .steps li, dl div')) {
+      for (const el of flow.querySelectorAll('.scena, .steps li, dl div, #contacts')) {
         const y = middle(el);
         if (y > nodes[0].y && list.every((stop) => Math.abs(stop.y - y) > 110)) list.push({ y, lane: 'w' });
       }
@@ -331,11 +347,16 @@ const track = rail([
       if (focus) links[index].focus({ preventScroll: true });
     }
 
+    function move(step: number, focus = false) {
+      const now = links.findIndex((link) => link.hasAttribute('aria-current'));
+      go(Math.max(0, Math.min(links.length - 1, now + step)), focus);
+    }
+
     let waiting = false;
     function refresh() {
       if (waiting) return;
       waiting = true;
-      requestAnimationFrame(() => { waiting = false; advance(); });
+      requestAnimationFrame(() => { waiting = false; advance(); self.watch(); });
     }
     pane.addEventListener('scroll', refresh, { passive: true });
     addEventListener('scroll', refresh, { passive: true });
@@ -365,7 +386,7 @@ const track = rail([
       const target = event.target as Element;
       const space = key === ' ';
       // Se la pagina scorre da sola, il menu torna a seguirla.
-      if (['PageDown', 'PageUp', 'Home', 'End'].includes(key) || (!wide.matches && key.startsWith('Arrow'))) chosen = false;
+      if (['PageDown', 'PageUp', 'Home', 'End'].includes(key) || (!wide.matches && ['ArrowUp', 'ArrowDown'].includes(key))) chosen = false;
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || (event.shiftKey && !space)) return;
       if (target.closest('input, textarea, dialog') || (space && target.closest('button'))) return;
       if (space || ['PageDown', 'PageUp', 'Home', 'End'].includes(key)) {
@@ -380,11 +401,15 @@ const track = rail([
         }
         return;
       }
-      const step = { ArrowDown: 1, ArrowUp: -1 }[key];
-      if (!step || !wide.matches) return;
+      // Il menu è in colonna sugli schermi larghi e in riga sugli altri.
+      const step = (wide.matches ? { ArrowDown: 1, ArrowUp: -1 } : { ArrowRight: 1, ArrowLeft: -1 })[key];
+      if (!step) return;
       event.preventDefault();
-      const now = links.findIndex((link) => link.hasAttribute('aria-current'));
-      go(Math.max(0, Math.min(links.length - 1, now + step)), true);
+      move(step, true);
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.kb button').forEach((button) => {
+      button.addEventListener('click', () => move(Number(button.dataset.step)));
     });
 
     const start = links.findIndex((link) => link.hash === location.hash);

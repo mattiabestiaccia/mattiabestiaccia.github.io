@@ -33,7 +33,7 @@ Astro 5 statico, CSS semplice, nessun framework per l'interfaccia.
 | Post manuali, video, riferimenti | `src/content/posts/*.md` |
 | Nota sulla privacy | `src/pages/privacy.astro` |
 
-Script nel browser, in `src/lib/`: `fish.ts` (il pesce palla), `glitch.ts` (i titoli), `typing.ts` (la scrittura da terminale), `controls.ts` (tema, lingua, modulo). `rail.ts` disegna la timeline in build.
+Script nel browser, in `src/lib/`: `fish.ts` (il pesce palla), `glitch.ts` (il nome e i titoli: un effetto diverso a ogni visita), `portrait.ts` (il ritratto che si spaventa), `gaze.ts` (il ritratto che segue il mouse, batte le palpebre, muove le sopracciglia e si agita quando il puntatore è vicino), `typing.ts` (la scrittura da terminale), `controls.ts` (tema, lingua, modulo). `rail.ts` disegna la timeline in build.
 
 ## Regole
 
