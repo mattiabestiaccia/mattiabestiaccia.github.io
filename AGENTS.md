@@ -9,9 +9,10 @@ npm ci                  # dipendenze dal lockfile
 npm run dev             # http://localhost:4321, bozze visibili
 npm run build           # sito statico in dist/
 npm run preview         # serve dist/
+npm test                # prove dello script di Notion
 ```
 
-Non ci sono test automatici: la prova è `npm run build`, poi la pagina guardata nel browser (computer e telefono, tema chiaro e scuro).
+Le prove automatiche coprono solo lo script di Notion (`npm test`). Per il resto la prova è `npm run build`, poi la pagina guardata nel browser (computer e telefono, tema chiaro e scuro).
 
 ## Pubblicazione
 
@@ -45,6 +46,15 @@ Script nel browser, in `src/lib/`: `fish.ts` (il pesce palla), `glitch.ts` (i ti
 ## Aggiungere un post
 
 Un file Markdown in `src/content/posts/`; i campi sono in `src/content.config.ts`. Con `url` la voce rimanda fuori (video, articolo); senza, ha la sua pagina. Gli `example-*.md` sono modelli con `draft: true` e non vengono pubblicati.
+
+## Notizie da Notion
+
+Ogni ora `site.yml` lancia `scripts/notion.mjs`, che scarica le voci con la casella «Pubblica» e ne fa post in `src/content/posts/<sezione>/`, fuori da git. Togliere la spunta toglie la notizia al giro dopo.
+
+- **Una sezione nuova** è una voce in `src/data/notion.json`; la connessione Notion «Sito Brus» deve poter leggere quel database.
+- **Escono solo le sezioni di testo elencate in `keep`.** Una voce che contiene un termine di `hold` non esce, e il registro della corsa lo segnala. Il registro è pubblico: niente titoli o testi.
+- **La chiave** `NOTION_TOKEN` sta nei segreti di Actions, è di sola lettura e arriva solo al passo che scarica le notizie.
+- GitHub spegne le corse a orario dopo 60 giorni senza attività nel repository: si riaccendono dalla scheda Actions.
 
 ## Messaggi
 

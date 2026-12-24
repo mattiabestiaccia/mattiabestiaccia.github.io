@@ -1,5 +1,8 @@
 # build output
 dist/
+# posts and images fetched from Notion at build time
+src/content/posts/*/
+public/notion/
 # generated types
 .astro/
 

@@ -1,0 +1,15 @@
+{
+  "sections": [
+    {
+      "slug": "cyber-news",
+      "title": "Cyber news",
+      "lang": "it",
+      "note": "Notizie di sicurezza raccolte e scritte da un mio agente. Io scelgo quali pubblicare.",
+      "dataSource": "43a9f0fa-2cee-8153-97ea-000bd939095b",
+      "properties": { "publish": "Pubblica", "title": "Titolo", "date": "Data notizia", "id": "ID notizia" },
+      "keep": ["Cosa cambia", "Aggiornamenti e fonti", "Bollettini e documentazione"],
+      "drop": ["Bollettino o risposta originale", "Esito:"],
+      "hold": ["Brus", "Mattia", "chatgpt.com", "notion.so", "app.notion.com"]
+    }
+  ]
+}

@@ -6,6 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "test": "node --test",
+    "notion": "node scripts/notion.mjs",
     "astro": "astro"
   },
   "dependencies": {

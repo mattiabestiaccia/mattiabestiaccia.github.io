@@ -1,10 +1,14 @@
 name: Site
 
-# Ogni PR costruisce il sito; solo un push su main lo pubblica su GitHub Pages.
+# Ogni PR prova e costruisce il sito, senza le notizie. Un push su main lo pubblica su GitHub Pages;
+# ogni ora il sito si ricostruisce con le voci scelte in Notion. Se Notion non risponde resta online la versione di prima.
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,10 +18,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - run: node --test
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: node scripts/notion.mjs
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
       - uses: withastro/action@v6
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
