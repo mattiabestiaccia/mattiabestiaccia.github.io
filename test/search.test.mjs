@@ -25,6 +25,17 @@ test('chi ha la parola nel titolo viene prima di chi la nomina nel testo', () =>
   assert.deepEqual(found('keycloak'), ['Keycloak', 'Docker']);
 });
 
+test('una parola senza errori nel testo precede una somiglianza nel titolo', () => {
+  const stories = prepare([
+    { title: 'Disco cifrato: nuova falla', text: 'Aggiornare il firmware.' },
+    { title: 'Reti aziendali', text: 'Disponibili i pacchetti CiscoSecure.' },
+    { title: 'Router: aggiornamento', text: 'Cisco ha corretto il difetto.' },
+  ]);
+  assert.deepEqual(search(stories, 'cisco').map(({ title }) => title), [
+    'Router: aggiornamento', 'Reti aziendali', 'Disco cifrato: nuova falla',
+  ]);
+});
+
 test('servono tutte le parole, e nei numeri nessun errore è ammesso', () => {
   assert.deepEqual(found('keycloak urgente'), ['Keycloak']);
   assert.deepEqual(found('127227'), ['Keycloak']);

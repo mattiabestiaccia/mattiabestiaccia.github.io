@@ -374,3 +374,23 @@ test('senza riassunto valgono le prime frasi intere del primo paragrafo', () => 
   assert.ok(long.length <= 241 && long.endsWith('parola…'), long);
   assert.equal(firstSentences([{ html: '<ul><li>Voce</li></ul>' }]), '');
 });
+
+test('il riassunto automatico rispetta il primo blocco di testo e la sua sezione', () => {
+  const picture = '![Figura](https://files.notion-static.com/figura.png)';
+  const intro = 'La 4.1 corregge il difetto.';
+  const later = 'Il bollettino elenca le versioni.';
+  const cases = [
+    [intro, intro],
+    [`${picture}\n\n${intro}`, intro],
+    [`- Aggiornare subito.\n\n${intro}`, ''],
+    [`1. Aggiornare subito.\n\n## Aggiornamenti e fonti\n${later}`, ''],
+    [`<ul><li>Aggiornare subito.</li></ul>\n\n${intro}`, ''],
+    [`\`\`\`txt\nAggiornare subito.\n\`\`\`\n\n${intro}`, ''],
+    [`${picture}\n\n## Aggiornamenti e fonti\n${later}`, ''],
+  ];
+  for (const [source, expected] of cases) {
+    const { blocks, held } = publicText(`# Cosa cambia\n${source}`, 'Un titolo', section);
+    assert.equal(held, null, source);
+    assert.equal(firstSentences(blocks), expected, source);
+  }
+});

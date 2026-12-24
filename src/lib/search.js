@@ -27,13 +27,14 @@ function errors(term, word, max) {
 function closeness(term, list, joined) {
   let best = 0;
   const max = allowed(term);
+  const typoScore = 0.25;
   for (const word of list) {
     if (word === term) return 4;
     if (word.startsWith(term)) best = Math.max(best, 3);
     else if (best < 2 && term.length > 2 && word.includes(term)) best = 2;
-    else if (best < 1 && max) {
+    else if (best < typoScore && max) {
       const found = errors(term, word, max);
-      if (found <= max) best = Math.max(best, 1 / found);
+      if (found <= max) best = Math.max(best, typoScore / found);
     }
   }
   // «postquantum» trova anche «post-quantum».
