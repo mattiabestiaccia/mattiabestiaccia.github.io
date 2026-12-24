@@ -18,16 +18,19 @@ export class Gaze {
   private lid = 0;
   private last = -1;
   private nap = 0;
+  private mouse?: [number, number];
 
   constructor(private el: SVGElement, private calm: MediaQueryList) {
     let frame = 0;
     addEventListener('pointermove', (event) => {
-      if (event.pointerType !== 'mouse' || frame) return;
-      frame = requestAnimationFrame(() => { frame = 0; this.look(event.clientX, event.clientY); });
+      if (event.pointerType !== 'mouse') return;
+      this.mouse = [event.clientX, event.clientY];
+      frame ||= requestAnimationFrame(() => { frame = 0; this.follow(); });
     }, { passive: true });
     document.documentElement.addEventListener('pointerleave', () => {
       cancelAnimationFrame(frame);
       frame = this.x = this.y = 0;
+      this.mouse = undefined;
       delete this.el.dataset.near;
       this.draw();
     });
@@ -35,6 +38,8 @@ export class Gaze {
     this.frown();
     this.doze();
   }
+
+  follow() { if (this.mouse) this.look(...this.mouse); }
 
   /** Le pupille si spostano di pixel interi e restano dentro le lenti: due a sinistra, uno a destra, uno in altezza. */
   private look(x: number, y: number) {
