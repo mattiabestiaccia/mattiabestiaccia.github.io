@@ -34,6 +34,11 @@ test('una sezione sconosciuta resta fuori, anche con titoli Markdown', () => {
   assert.equal(body, '## Cosa cambia\n\nPubblico.');
 });
 
+test('una data dentro un sottotitolo escluso non riapre la sezione', () => {
+  const { body } = publicText('# Aggiornamenti e fonti\n### 2026-12-10\nUno.\n### Note interne\nPrivato.\n#### 2026-12-11\nPrivato.\n### 2026-12-12\nDue.', 'T', section);
+  assert.equal(body, '## Aggiornamenti e fonti\n\n### 2026-12-10\n\nUno.\n\n### 2026-12-12\n\nDue.');
+});
+
 test('una notizia che nomina Mattia o una chat si ferma', () => {
   for (const text of ['Nessun controllo sul Pixel di Brus.', 'Vedi https://chatgpt.com/dots?id=1']) {
     assert.match(publicText(`# Cosa cambia\n${text}`, 'T', section).held, /private/);
@@ -45,18 +50,18 @@ test('una notizia che nomina Mattia o una chat si ferma', () => {
 test('il testo non porta codice attivo', () => {
   const { body } = publicText([
     '# Cosa cambia', '<script>alert(1)</script><img src=x onerror=alert(1)>', '<<b>script>alert(1)',
-    '[a](javascript:alert(1)) [b]( javascript:alert(1))', '[c]: javascript:alert(1)', '\\<iframe src=x>', '<b onclick="x()">t</b>',
+    '[a](javascript:alert(1)) [b]( javascript:alert(1)) [d](\njavascript:alert(1)) [e](<javascript:alert(1)>) [f](&#106;avascript:alert(1))', '[c]: javascript:alert(1)', '\\<iframe src=x>', '<b onclick="x()">t</b>',
   ].join('\n\n'), 'T', section);
   assert.doesNotMatch(body, /<(?!\/?(?:b|i|s|u|code|br)>)/);
-  assert.doesNotMatch(body, /\]\(\s*javascript|\]:/);
+  assert.doesNotMatch(body, /\]\((?!https?:)|\]:/);
 });
 
 // Notion finto: una voce normale con un'immagine, una da fermare, su due pagine di risultati.
 const fake = `
 const page = (id, title, name) => ({ id, properties: { Titolo: { title: [{ plain_text: title }] }, 'Data notizia': { date: { start: '2026-12-16' } }, 'ID notizia': { rich_text: [{ plain_text: name }] } } });
-const texts = { p1: '# Cosa cambia\\nTesto.\\n\\n![Schema](https://files.example/a.png?firma=1)\\n\\n![No](http://files.example/b.png)', p2: '# Cosa cambia\\nIl Pixel di Brus.' };
+const texts = { p1: '# Cosa cambia\\nTesto.\\n\\n![Schema](https://prod-files-secure.s3.us-west-2.amazonaws.com/a.png?firma=1)\\n\\n![No](https://interno.example/b.png)', p2: '# Cosa cambia\\nIl Pixel di Brus.' };
 globalThis.fetch = async (url, options = {}) => {
-  if (url.startsWith('https://files.example/a.png')) return new Response('PNG', { headers: { 'content-type': 'image/png' } });
+  if (url.startsWith('https://prod-files-secure.s3.us-west-2.amazonaws.com/a.png')) return new Response('PNG', { headers: { 'content-type': 'image/png' } });
   if (process.env.BROKEN) return new Response('', { status: 401 });
   if (url.endsWith('/query')) {
     const body = JSON.parse(options.body);

@@ -30,7 +30,7 @@ function clean(text) {
 
 /**
  * Tiene solo le sezioni elencate in `keep`: una sezione nuova o sconosciuta resta fuori.
- * Sotto una sezione tenuta passano anche i sottotitoli che sono una data.
+ * Sotto una sezione tenuta passano anche i sottotitoli che sono una data, ma non dentro un sottotitolo escluso.
  * `held` dice perché la notizia non può uscire.
  */
 export function publicText(markdown, title, { keep, drop, hold }) {
@@ -38,6 +38,7 @@ export function publicText(markdown, title, { keep, drop, hold }) {
   const images = [];
   let open = false;
   let parent = false;
+  let closed = Infinity;
   for (const block of blocks(markdown)) {
     const heading = block.match(/^(#{1,6}) (.*)$/);
     if (heading) {
@@ -45,7 +46,9 @@ export function publicText(markdown, title, { keep, drop, hold }) {
       const text = plain(heading[2]);
       const listed = keep.some((name) => same(name, text));
       if (level < 3) parent = listed;
-      open = listed || (level > 2 && parent && /^\d{4}-\d{2}-\d{2}\b/.test(text));
+      if (level <= closed) closed = Infinity;
+      open = listed || (level > 2 && level < closed && parent && /^\d{4}-\d{2}-\d{2}\b/.test(text));
+      if (!open) closed = Math.min(closed, level);
       if (open) out.push(`${level < 3 ? '##' : '###'} ${clean(text)}`);
       continue;
     }

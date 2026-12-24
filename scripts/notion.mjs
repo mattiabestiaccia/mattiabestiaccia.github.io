@@ -7,6 +7,8 @@ const token = process.env.NOTION_TOKEN;
 if (!token) throw new Error('NOTION_TOKEN is missing');
 const api = 'https://api.notion.com/v1';
 const types = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
+// Solo i file caricati in Notion: un'immagine presa da un altro sito non si copia.
+const imageHosts = /(^|\.)(amazonaws\.com|notion\.so|notion-static\.com|notionusercontent\.com)$/;
 const maxImage = 5 * 1024 * 1024;
 
 async function notion(path, body, tries = 4) {
@@ -40,8 +42,9 @@ async function chosen(section) {
 }
 
 async function saveImage(url, name) {
-  if (!url.startsWith('https://')) throw new Error('unsupported address');
-  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  const { protocol, hostname } = new URL(url);
+  if (protocol !== 'https:' || !imageHosts.test(hostname)) throw new Error('unsupported address');
+  const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(30_000) });
   const type = types[response.headers.get('content-type')?.split(';')[0]];
   if (!response.ok || !type) throw new Error('unsupported image');
   const data = Buffer.from(await response.arrayBuffer());
