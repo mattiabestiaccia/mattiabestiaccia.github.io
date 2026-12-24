@@ -17,3 +17,11 @@ Il repository riparte da qui con una storia nuova: contiene solo il sito attuale
 GitHub Actions interroga ogni ora il database Notion con una chiave di sola lettura. Il sito pubblica nella sezione Cyber news tutte le voci, tranne quelle con la spunta «Non pubblicare», dopo aver filtrato il testo e copiato le immagini.
 
 Le notizie restano fuori da git. Mettere la spunta le ritira alla ricostruzione successiva. Se Notion non risponde, resta online l'ultima versione pubblicata.
+
+## 2026-12-24 — Approfondimenti e notizie «Falle e toppe»
+
+L'indice ha due rami, Mattia e Approfondimenti, in una cornice comune. Nella pagina principale la timeline termina a Studi. Approfondimenti raccoglie le pagine delle notizie per tema e la pagina Guide e tutorial.
+
+«Falle e toppe» mostra le notizie dell'ultimo giorno disponibile con titolo e riassunto lungo la timeline. Ogni giorno precedente si apre dalla propria riga. La ricerca tollera errori di battitura, non usa nuove dipendenze e carica al bisogno un indice del testo già pubblico.
+
+Gli indirizzi delle singole notizie restano `/posts/cyber-news/<id>/`. Il vecchio indirizzo della raccolta rimanda a `/it/news/cybersecurity/`.

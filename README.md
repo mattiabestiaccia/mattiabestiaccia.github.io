@@ -4,7 +4,7 @@ Personal site of Mattia Bruscia, agentic engineer: <https://mattiabestiaccia.git
 
 Static site built with Astro 5 and plain CSS. No UI framework, no analytics.
 
-Cyber news features security updates collected, written and published by an agent. When news is available, every language version of the home page shows the latest five entries (or fewer if available) in Italian and links to the [archive](https://mattiabestiaccia.github.io/posts/cyber-news/).
+Falle e toppe features security updates in Italian, collected, written and published by an agent. When news is available, the cybersecurity page in each language shows the latest day with news, with a title and summary for each story. Earlier days can be opened individually, and search tolerates typos. [Cybersecurity news](https://mattiabestiaccia.github.io/news/cybersecurity/)
 
 ```sh
 npm ci
