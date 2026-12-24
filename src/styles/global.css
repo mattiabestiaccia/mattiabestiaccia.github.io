@@ -235,7 +235,7 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 .io[data-mood="up"] .brow, .io[data-mood="wow"] .brow { transform: translateY(-1px); }
 .io[data-mood="frown"] .brow { transform: translate(-1px, 1px); }
 .io[data-mood="wow"] .brow2, .io[data-mood="frown"] .brow3 { display: inline; }
-/* Il puntatore si avvicina: occhi grandi, poi asterischi e tremore; sopra un occhio, quell'occhio si chiude. */
+/* Il puntatore si avvicina: occhi grandi, poi asterischi e tremore; sopra un occhio, quell'occhio si strizza: > a sinistra, < a destra. */
 .big, .r2, .star, .shut { display: none; }
 .io[data-near] .big { display: inline; }
 .io[data-near]:not([data-near="near"]) :is(.r2, .star) { display: inline; }
@@ -244,7 +244,7 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 .io .right { animation-delay: -0.08s; }
 .left .gaze { transform: var(--left, none); }
 .right .gaze { transform: var(--right, none); }
-.io[data-near="left"] .left .gaze, .io[data-near="right"] .right .gaze { display: none; }
+.io[data-near="left"] .left > :not(.shut), .io[data-near="right"] .right > :not(.shut) { display: none; }
 .io[data-near="left"] .left .shut, .io[data-near="right"] .right .shut { display: inline; }
 @keyframes shiver { 0% { transform: translate(-1px, 0); } 25% { transform: translate(0, 1px); } 50% { transform: translate(1px, 0); } 75% { transform: translate(0, -1px); } }
 .eye { display: none; }
