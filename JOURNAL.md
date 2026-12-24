@@ -14,6 +14,6 @@ Il repository riparte da qui con una storia nuova: contiene solo il sito attuale
 
 ## 2026-12-24 — Notizie di sicurezza da Notion
 
-GitHub Actions interroga ogni ora il database Notion con una chiave di sola lettura. Il sito pubblica nella sezione Cyber news le voci selezionate con «Pubblica», dopo aver filtrato il testo e copiato le immagini.
+GitHub Actions interroga ogni ora il database Notion con una chiave di sola lettura. Il sito pubblica nella sezione Cyber news tutte le voci, tranne quelle con la spunta «Non pubblicare», dopo aver filtrato il testo e copiato le immagini.
 
-Le notizie restano fuori da git. Togliere la spunta le ritira alla ricostruzione successiva. Se Notion non risponde, resta online l'ultima versione pubblicata.
+Le notizie restano fuori da git. Mettere la spunta le ritira alla ricostruzione successiva. Se Notion non risponde, resta online l'ultima versione pubblicata.

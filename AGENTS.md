@@ -49,11 +49,11 @@ Un file Markdown in `src/content/posts/`; i campi sono in `src/content.config.ts
 
 ## Notizie da Notion
 
-Ogni ora `site.yml` lancia `scripts/notion.mjs`, che scarica le voci con la casella «Pubblica» e ne fa post in `src/content/posts/<sezione>/`, fuori da git. Togliere la spunta toglie la notizia al giro dopo.
+Ogni ora `site.yml` lancia `scripts/notion.mjs`, che scarica tutte le voci tranne quelle con la casella «Non pubblicare» e ne fa post in `src/content/posts/<sezione>/`, fuori da git. Mettere la spunta toglie la notizia al giro dopo. Nessuno approva le notizie prima che escano: il filtro è l'unico controllo.
 
 - **Una sezione nuova** è una voce in `src/data/notion.json`; la connessione Notion «Sito Brus» deve poter leggere quel database.
 - **Escono le sezioni di `keep` e i sottotitoli datati al loro interno.** Il filtro accetta titoli, paragrafi, elenchi semplici, immagini isolate e codice. Un formato sconosciuto nel testo da pubblicare o un termine di `hold` nel titolo, nell'ID o nel testo da pubblicare ferma la voce. Il registro riporta l'ID della pagina e il motivo, senza testo della voce.
-- **Per anticipare il ritiro di una notizia**, togli la spunta e avvia il workflow Site dalla scheda Actions sul ramo `main`.
+- **Per anticipare il ritiro di una notizia**, metti la spunta e avvia il workflow Site dalla scheda Actions sul ramo `main`.
 - **La chiave** `NOTION_TOKEN` sta nei segreti di Actions, è di sola lettura e arriva solo al passo che scarica le notizie.
 - GitHub spegne le corse a orario dopo 60 giorni senza attività nel repository: si riaccendono dalla scheda Actions.
 

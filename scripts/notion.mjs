@@ -1,4 +1,4 @@
-// Scarica da Notion le voci con la casella di pubblicazione e ne fa post, una cartella per sezione.
+// Scarica da Notion tutte le voci, tranne quelle con la casella che le ferma, e ne fa post, una cartella per sezione.
 // Le sezioni stanno in src/data/notion.json; la chiave, di sola lettura, in NOTION_TOKEN.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { escapeHtml, publicText, renderBody, slug } from './notion-text.mjs';
@@ -29,7 +29,7 @@ async function chosen(section) {
   let start_cursor;
   do {
     const page = await notion(`/data_sources/${section.dataSource}/query`, {
-      filter: { property: section.properties.publish, checkbox: { equals: true } },
+      filter: { property: section.properties.stop, checkbox: { equals: false } },
       page_size: 100,
       ...(start_cursor && { start_cursor }),
     });

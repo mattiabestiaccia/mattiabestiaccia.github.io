@@ -17,8 +17,13 @@ const unknown = Symbol('unknown format');
 const withoutTracking = (text) => text.replace(/([?&])utm_source=chatgpt\.com(&|(?=[)\]<>\s#"']|[.,;:!?…]+(?:[)\]<>\s"']|$)|$))/g,
   (_, before, after) => (after ? before : ''));
 const decodeHtml = (html) => html.replace(/&(amp|lt|gt|quot|#39|#10);/g, (entity) => decoded[entity]);
-const decodePercent = (text) => text.replace(/(?:%[\da-f]{2})+/gi,
+const decodeOnce = (text) => text.replace(/(?:%[\da-f]{2})+/gi,
   (bytes) => Buffer.from(bytes.replace(/%/g, ''), 'hex').toString('utf8'));
+// Un indirizzo può essere codificato più volte: si decodifica finché cambia.
+const decodePercent = (text) => {
+  const next = decodeOnce(text);
+  return next === text ? text : decodePercent(next);
+};
 const textFromHtml = (html) => decodeHtml(html.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
 const comparable = (text) => text.replace(/\s+/g, ' ').trim().replace(/\.$/, '').toLowerCase();
 const word = (text, term) => new RegExp(`(?<![\\p{L}\\p{N}])${term.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu').test(text);

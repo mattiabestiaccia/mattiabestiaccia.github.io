@@ -74,6 +74,8 @@ test('i riferimenti privati codificati si fermano anche con sequenze malformate'
   for (const raw of [
     `[Conversazione](${redirect})`,
     '[Conversazione](https://claude.ai/%63hat/1)',
+    '[Conversazione](https://example.com/?next=%2563laude.ai%252Fchat%252F1)',
+    '[Conversazione](https://example.com/?next=%25252563laude.ai%2525252Fchat%2525252F1)',
     '[Conversazione](https://gemini.google.com/u/1/app/abc)',
     '[Conversazione](https://example.com/?q=%FF%2Fchatgpt.com%2Fc%2F1&bad=%xx)',
     `![Fonte [Conversazione](${redirect})](https://prod-files-secure.s3.us-west-2.amazonaws.com/a.png)`,
@@ -292,7 +294,7 @@ globalThis.fetch = async (url, options = {}) => {
   if (process.env.BROKEN) return new Response('', { status: 401 });
   if (url.endsWith('/query')) {
     const body = JSON.parse(options.body);
-    if (body.filter.property !== 'Pubblica' || body.filter.checkbox.equals !== true) throw new Error('filtro sbagliato');
+    if (body.filter.property !== 'Non pubblicare' || body.filter.checkbox.equals !== false) throw new Error('filtro sbagliato');
     const later = [
       page('p2', 'Due', 'CVE-2'), page('p3', 'Tre', 'pixel-brus-1'),
       page('p4', 'Quattro', 'CVE-4'), page('p5', 'Cinque', 'CVE-5'), page('p6', 'Sei', 'CVE-6'),
