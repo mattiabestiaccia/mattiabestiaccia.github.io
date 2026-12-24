@@ -1,0 +1,6 @@
+# Il repository ha una CI: .github/workflows/site.yml costruisce il sito a ogni PR.
+no_ci: false
+
+# Il revisore può fare domande: ogni domanda aperta ferma la corsa finché non riceve risposta.
+review:
+  conversation: true
