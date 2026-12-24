@@ -216,6 +216,10 @@ document.addEventListener('keydown', (event) => {
     return;
   }
   if (!wide.matches) return;
+  if (chosen) {
+    const section = sections[links.findIndex((link) => link.hasAttribute('aria-current'))];
+    section.scrollIntoView({ behavior: 'instant', block: 'start' });
+  }
   chosen = false;
   if (pane.contains(target)) return;
   event.preventDefault();
