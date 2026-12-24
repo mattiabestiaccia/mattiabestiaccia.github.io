@@ -1,0 +1,13 @@
+---
+// La ricerca nelle notizie di una sezione. Senza JavaScript non compare: resta la pagina con tutte le voci.
+import type { Copy } from '../lib/languages';
+
+interface Props { slug: string; t: Copy; lang: string }
+const { slug, t, lang } = Astro.props;
+---
+<form class="search" role="search" data-index={`/posts/${slug}/index.json`} data-none={t.newsNone} data-failed={t.newsFailed}>
+  <label for={`search-${slug}`}>{t.newsSearch}</label>
+  <input id={`search-${slug}`} type="search" autocomplete="off" spellcheck="false" maxlength="100" dir="auto" />
+  <p class="quiet" role="status"></p>
+</form>
+<ul class="news found" lang={lang} hidden></ul>

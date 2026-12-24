@@ -1,6 +1,10 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { inSection, published, sections } from '../../../lib/posts';
+import NewsList from '../../../components/NewsList.astro';
+import NewsSearch from '../../../components/NewsSearch.astro';
+import ThemeImage from '../../../components/ThemeImage.astro';
+import { copy, dayName, type Code } from '../../../lib/languages';
+import { byDay, inSection, published, sections } from '../../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await published();
@@ -9,18 +13,21 @@ export async function getStaticPaths() {
     .filter(({ props }) => props.posts.length);
 }
 const { section, posts } = Astro.props;
+const code = section.lang as Code;
 ---
 <BaseLayout title={`${section.title}, Mattia Bruscia`} description={section.title}>
   <main class="post" lang={section.lang}>
     <a href="/#posts">← Mattia Bruscia</a>
-    <h1>{section.title}</h1>
-    <ul class="news">
-      {posts.map((post) => (
-        <li>
-          <a href={`/posts/${post.id}/`}>{post.data.title}</a><br />
-          <time class="quiet" datetime={post.data.date.toISOString().slice(0, 10)}>{post.data.date.toISOString().slice(0, 10)}</time>
-        </li>
+    <div class="masthead"><ThemeImage name={section.image} /><h1>{section.title}</h1></div>
+    <NewsSearch slug={section.slug} t={copy[code]} lang={section.lang} />
+    <div class="days">
+      {byDay(posts).map(({ day, posts }, i) => (
+        <details open={i === 0}>
+          <summary><time datetime={day}>{dayName(day, code)}</time><span class="quiet">{posts.length}</span></summary>
+          <NewsList posts={posts} lang={section.lang} />
+        </details>
       ))}
-    </ul>
+    </div>
   </main>
+  <script>import '../../../lib/news';</script>
 </BaseLayout>

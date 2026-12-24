@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
-import { publicText } from '../scripts/notion-text.mjs';
+import { firstSentences, publicText } from '../scripts/notion-text.mjs';
 
 const { sections: [section] } = JSON.parse(await readFile('src/data/notion.json', 'utf8'));
 const h = (level, text) => `<h${level} color="blue">\n${text}\n</h${level}>`;
@@ -284,9 +284,11 @@ const texts = {
   p5: '# Cosa cambia\n![Figura \\[4\\]](https://bucket-altrui.s3.amazonaws.com/a.png)',
   p6: '# Cosa cambia\n!<span></span>[Hotlink](https://tracker.example/a.png)',
   p7: '# Cosa cambia\n![Non disponibile](' + imageHost + '/missing.png)',
+  p8: '# Cosa cambia\nTesto lungo.',
+  p9: '# Cosa cambia\nTesto.',
 };
 const fake = `
-const page = (id, title, name) => ({ id, properties: { 'Non pubblicare': { checkbox: process.env.STOPPED === id }, Titolo: { title: [{ plain_text: title }] }, 'Data notizia': { date: { start: '2026-12-16' } }, 'ID notizia': { rich_text: [{ plain_text: name }] } } });
+const page = (id, title, name, summary = '') => ({ id, properties: { 'Non pubblicare': { checkbox: process.env.STOPPED === id }, Titolo: { title: [{ plain_text: title }] }, 'Data notizia': { date: { start: '2026-12-16' } }, 'ID notizia': { rich_text: [{ plain_text: name }] }, Riassunto: { rich_text: summary ? [{ plain_text: summary }] : [] } } });
 const imageHost = ${JSON.stringify(imageHost)};
 const texts = ${JSON.stringify(texts)};
 globalThis.fetch = async (url, options = {}) => {
@@ -308,6 +310,7 @@ globalThis.fetch = async (url, options = {}) => {
       page('p2', 'Due', 'CVE-2'), page('p3', 'Tre', 'pixel-brus-1'),
       page('p4', 'Quattro', 'CVE-4'), page('p5', 'Cinque', 'CVE-5'), page('p6', 'Sei', 'CVE-6'),
       page('p7', 'Sette', 'CVE-7'),
+      page('p8', 'Otto', 'CVE-8', 'Due frasi\\nscritte a mano.'), page('p9', 'Nove', 'CVE-9', 'Riguarda Brus.'),
     ];
     return Response.json(body.start_cursor
       ? { results: later.map(only), has_more: false }
@@ -329,9 +332,11 @@ test('lo script scrive i post e ferma quelli privati senza dirne il testo', asyn
   const { cwd, run } = await site();
   const { stdout } = await run();
   const folder = join(cwd, 'src/content/posts/cyber-news');
-  assert.deepEqual(await readdir(folder), ['cve-2026-1.md']);
+  assert.deepEqual(await readdir(folder), ['cve-2026-1.md', 'cve-8.md']);
+  assert.match(await readFile(join(folder, 'cve-8.md'), 'utf8'), /^summary: "Due frasi scritte a mano\."$/m);
+  assert.match(stdout, /page p9 names a private term/);
   assert.equal(await readFile(join(folder, 'cve-2026-1.md'), 'utf8'), [
-    '---\ntitle: "Uno: \\"prova\\""\ndate: 2026-12-16\nlang: it\n---\n', '<h2>Cosa cambia</h2>', '<p>Testo.</p>',
+    '---\ntitle: "Uno: \\"prova\\""\nsummary: "Testo."\ndate: 2026-12-16\nlang: it\n---\n', '<h2>Cosa cambia</h2>', '<p>Testo.</p>',
     '<img src="/notion/cyber-news-cve-2026-1-1.png" alt="Fonte: BC">',
     '<img src="/notion/cyber-news-cve-2026-1-2.png" alt="Figura [1] &amp; &quot;C:\\.ssh&quot;">',
     '<img src="/notion/cyber-news-cve-2026-1-3.png" alt="Figura [2]">', '',
@@ -347,7 +352,7 @@ test('lo script scrive i post e ferma quelli privati senza dirne il testo', asyn
   }
   assert.match(stdout, /page p1 has an image that could not be copied/);
   assert.match(stdout, /page p7 has no public section/);
-  assert.doesNotMatch(stdout, /Pixel|Due|Tre|Quattro|Cinque|Sei|pixel-brus-1|Signature|tracker\.example/);
+  assert.doesNotMatch(stdout, /Pixel|Riguarda|Due|Tre|Quattro|Cinque|Sei|pixel-brus-1|Signature|tracker\.example/);
 });
 
 test('se Notion non risponde lo script fallisce, così il sito non si pubblica', async () => {
@@ -358,4 +363,13 @@ test('se Notion non risponde lo script fallisce, così il sito non si pubblica',
 test('se arriva una voce con la spunta lo script fallisce, così non esce', async () => {
   const { run } = await site();
   await assert.rejects(run({ STOPPED: 'p1' }), /not confirmed/);
+});
+
+test('senza riassunto valgono le prime frasi intere del primo paragrafo', () => {
+  const brief = (text) => firstSentences([{ level: 1, html: '<h2>Cosa cambia</h2>' }, { html: `<p>${text}</p>` }]);
+  assert.equal(brief('La <b>4.1</b> corregge &lt;b&gt;. Chi la usa aggiorni.'), 'La 4.1 corregge <b>. Chi la usa aggiorni.');
+  assert.equal(brief(`Prima frase. ${'Parola '.repeat(40)}fine.`), 'Prima frase.');
+  const long = brief('parola '.repeat(60));
+  assert.ok(long.length <= 241 && long.endsWith('parola…'), long);
+  assert.equal(firstSentences([{ html: '<ul><li>Voce</li></ul>' }]), '');
 });

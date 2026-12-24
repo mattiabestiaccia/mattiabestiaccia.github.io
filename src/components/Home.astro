@@ -5,8 +5,9 @@ import Title from './Title.astro';
 import PixelText from './PixelText.astro';
 import Icon from './Icon.astro';
 import Languages from './Languages.astro';
+import Feed from './Feed.astro';
 import { copy, dateTag, languages, type Code, type Copy } from '../lib/languages';
-import { inSection, published, sectionOf, sections as feeds } from '../lib/posts';
+import { feedsOf, published, sectionOf } from '../lib/posts';
 import { rail, type Lane } from '../lib/rail';
 import site from '../data/site.json';
 import scene from '../assets/scene.svg?raw';
@@ -35,9 +36,7 @@ const contacts = [
 const sections = ['about', 'method', 'skills', 'projects', 'work', 'papers', 'study', 'posts'] as const;
 const method = ([['m1', 'm1t'], ['m2', 'm2t'], ['m3', 'm3t'], ['m4', 'm4t']] as const);
 const all = await published();
-// Delle sezioni che arrivano da Notion la pagina mostra le ultime voci; tutte stanno nella loro pagina.
-const latest = 5;
-const news = feeds.map((feed) => ({ ...feed, posts: inSection(all, feed.slug).slice(0, latest) })).filter((feed) => feed.posts.length);
+const news = feedsOf(all);
 const posts = all.filter((post) => !sectionOf(post));
 const kinds = { post: 'kindPost', video: 'kindVideo', link: 'kindLink' } as const;
 
@@ -57,7 +56,7 @@ const track = rail([
   'w',
   null, // Posts
   ...posts.map(() => 'w' as const),
-  ...news.map(() => 'w' as const),
+  ...news.flatMap(({ rows }) => Array<Lane>(rows).fill('w')),
   null, // Che cosa leggo
   'w', // il prossimo passo: un messaggio
 ]);
@@ -165,12 +164,7 @@ const track = rail([
               {post.data.summary && <p lang={post.data.lang} dir="auto">{post.data.summary}</p>}
             </Row>
           ))}
-          {news.map((feed) => (
-            <Row cell={track.next()} when={month(feed.posts[0].data.date.toISOString().slice(0, 7))}>
-              <h3><a href={`/posts/${feed.slug}/`}>{feed.title}</a></h3>
-              <ul class="news" lang={feed.lang} dir="auto">{feed.posts.map((post) => <li><a href={`/posts/${post.id}/`}>{post.data.title}</a></li>)}</ul>
-            </Row>
-          ))}
+          {news.map((feed) => <Feed feed={feed} code={code} cells={Array.from({ length: feed.rows }, () => track.next())} />)}
           <Row cell={track.next()}>
             <h3>{t.reads}</h3>
             <ul class="reads">{site.reads.map((item) => <li><a href={item.url}>{item.name}</a><br />{t[item.text as 'xread']}</li>)}</ul>
@@ -214,6 +208,7 @@ const track = rail([
     import { Gaze } from '../lib/gaze';
     import { Glitch } from '../lib/glitch';
     import '../lib/controls';
+    import '../lib/news';
     import { Portrait } from '../lib/portrait';
     import { type as write } from '../lib/typing';
 
@@ -270,7 +265,7 @@ const track = rail([
       const box = wide.matches ? pane : document.documentElement;
       const half = box.clientHeight / 2;
       const middle = (el: Element) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2 - rect.top; };
-      const nodes = [...flow.querySelectorAll('.n')].map((el) => ({
+      const nodes = [...flow.querySelectorAll('.row:not([hidden]) .n')].map((el) => ({
         y: middle(el), lane: ['w', 'r', 'p'].find((lane) => el.classList.contains(lane))!,
       }));
       const list: Stop[] = [...nodes];

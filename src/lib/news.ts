@@ -1,0 +1,56 @@
+import { prepare, search } from './search.js';
+
+interface Entry { url: string; title: string; summary?: string; text: string; day: string }
+const most = 30;
+
+for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
+  const input = form.querySelector('input')!;
+  const status = form.querySelector('[role="status"]')!;
+  const list = form.nextElementSibling as HTMLUListElement;
+  // Mentre si cerca, i risultati prendono il posto dei giorni.
+  const rest = [...(form.closest('.feed')?.querySelectorAll<HTMLElement>('.row:not(:has(.search))') ?? form.parentElement!.querySelectorAll<HTMLElement>('.days'))];
+  let index: Promise<ReturnType<typeof prepare>> | undefined;
+  const load = () => index ??= fetch(form.dataset.index!)
+    .then((response) => { if (!response.ok) throw new Error(String(response.status)); return response.json(); })
+    .then((entries: Entry[]) => prepare(entries))
+    .catch((error) => { index = undefined; throw error; });
+
+  const item = ({ url, title, summary, day }: Entry) => {
+    const li = document.createElement('li');
+    const heading = document.createElement('h5');
+    const link = document.createElement('a');
+    const text = document.createElement('p');
+    const time = document.createElement('time');
+    link.href = url;
+    link.textContent = title;
+    heading.append(link);
+    text.textContent = summary ?? '';
+    time.className = 'quiet';
+    time.dateTime = time.textContent = day;
+    li.append(heading, text, time);
+    return li;
+  };
+
+  async function run() {
+    const query = input.value.trim();
+    let found: Entry[] = [];
+    let message = '';
+    if (query) {
+      try {
+        found = search(await load(), query) as Entry[];
+        message = found.length ? (found.length > most ? `${most} / ${found.length}` : String(found.length)) : form.dataset.none!;
+      } catch {
+        message = form.dataset.failed!;
+      }
+      if (query !== input.value.trim()) return; // nel frattempo si è scritto altro
+    }
+    list.replaceChildren(...found.slice(0, most).map(item));
+    list.hidden = !found.length;
+    for (const part of rest) part.hidden = found.length > 0;
+    status.textContent = message;
+  }
+  input.addEventListener('focus', () => { load().catch(() => {}); }, { once: true });
+  input.addEventListener('input', run);
+  form.addEventListener('submit', (event) => { event.preventDefault(); run(); });
+  if (input.value) run(); // il browser può riproporre la ricerca di prima
+}
