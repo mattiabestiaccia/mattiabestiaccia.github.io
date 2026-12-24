@@ -145,12 +145,9 @@ function go(now: number, focus = false) {
   if (focus) links[now].focus({ preventScroll: true });
 }
 
-function move(step: number, focus = false) {
+function adjacentLink(step: number) {
   // L'indice è uno solo: dopo l'ultima sezione della pagina viene la pagina seguente.
-  const link = index[index.findIndex((link) => link.hasAttribute('aria-current')) + step];
-  if (!link) return;
-  if (link.dataset.section) go(links.indexOf(link), focus);
-  else location.assign(link.href);
+  return index[index.findIndex((link) => link.hasAttribute('aria-current')) + step];
 }
 
 let waiting = false;
@@ -211,12 +208,26 @@ document.addEventListener('keydown', (event) => {
   // Il menu è in colonna sugli schermi larghi e in riga sugli altri.
   const step = (wide.matches ? { ArrowDown: 1, ArrowUp: -1 } : { ArrowRight: 1, ArrowLeft: -1 })[key];
   if (!step) return;
+  const link = adjacentLink(step);
+  if (link?.dataset.section) {
+    event.preventDefault();
+    go(links.indexOf(link), true);
+    return;
+  }
+  if (!wide.matches) return;
+  chosen = false;
+  if (pane.contains(target)) return;
   event.preventDefault();
-  if (!event.repeat) move(step, true);
+  pane.scrollTop += step * 40;
 });
 
 document.querySelectorAll<HTMLButtonElement>('.kb button').forEach((button) => {
-  button.addEventListener('click', () => move(Number(button.dataset.step)));
+  button.addEventListener('click', () => {
+    const link = adjacentLink(Number(button.dataset.step));
+    if (!link) return;
+    if (link.dataset.section) go(links.indexOf(link));
+    else location.assign(link.href);
+  });
 });
 
 const start = links.findIndex((link) => link.hash === location.hash);

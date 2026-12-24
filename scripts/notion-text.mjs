@@ -184,10 +184,12 @@ export function renderBody(blocks, copied) {
   return kept.reverse().join('\n');
 }
 
-/** Le prime frasi del primo paragrafo, quando la voce non ha un riassunto. */
 export function firstSentences(blocks, most = 240) {
-  const first = blocks.find(({ html }) => html?.startsWith('<p>'));
-  const text = first ? textFromHtml(first.html.replace(/<br>/g, ' ')) : '';
+  let start = 0;
+  while (blocks[start]?.level) start++;
+  const first = blocks.slice(start).find(({ image }) => image === undefined);
+  if (!first?.html?.startsWith('<p>')) return '';
+  const text = textFromHtml(first.html.replace(/<br>/g, ' '));
   let kept = '';
   for (const sentence of text.split(/(?<=[^\s.]{2}[.!?…])\s+(?=[\p{Lu}«“"])/u)) {
     if (kept && kept.length + sentence.length >= most) break;
