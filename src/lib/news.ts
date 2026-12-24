@@ -8,7 +8,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
   const status = form.querySelector('[role="status"]')!;
   const list = form.nextElementSibling as HTMLUListElement;
   // Mentre si cerca, i risultati prendono il posto dei giorni.
-  const rest = [...(form.closest('.feed')?.querySelectorAll<HTMLElement>('.row:not(:has(.search))') ?? form.parentElement!.querySelectorAll<HTMLElement>('.days'))];
+  const rest = [...form.closest('.flow')!.querySelectorAll<HTMLElement>('.row:not(:has(.search))')];
   let index: Promise<ReturnType<typeof prepare>> | undefined;
   const load = () => index ??= fetch(form.dataset.index!)
     .then((response) => { if (!response.ok) throw new Error(String(response.status)); return response.json(); })
@@ -17,7 +17,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
 
   const item = ({ url, title, summary, day }: Entry) => {
     const li = document.createElement('li');
-    const heading = document.createElement('h5');
+    const heading = document.createElement('h3');
     const link = document.createElement('a');
     const text = document.createElement('p');
     const time = document.createElement('time');

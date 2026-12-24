@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { path, type Code } from '../../lib/languages';
 import { published, sectionOf } from '../../lib/posts';
 
 export async function getStaticPaths() {
@@ -13,7 +14,7 @@ const section = sectionOf(post);
 ---
 <BaseLayout title={`${post.data.title}, Mattia Bruscia`} description={post.data.summary ?? post.data.title}>
   <main class="post" lang={post.data.lang}>
-    <a href={section ? `/posts/${section.slug}/` : '/#posts'}>← {section?.title ?? 'Mattia Bruscia'}</a>
+    <a href={section ? `${path(section.lang as Code)}news/${section.topic}/` : '/#posts'}>← {section?.title ?? 'Mattia Bruscia'}</a>
     <h1>{post.data.title}</h1>
     <p class="quiet"><time datetime={post.data.date.toISOString().slice(0, 10)}>{post.data.date.toISOString().slice(0, 10)}</time></p>
     <div class="text"><Content /></div>

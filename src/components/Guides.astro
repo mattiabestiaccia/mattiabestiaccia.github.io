@@ -1,0 +1,26 @@
+---
+// Guide e tutorial: i post con `kind: guide`.
+import Shell from './Shell.astro';
+import Title from './Title.astro';
+import { copy, type Code } from '../lib/languages';
+import { published } from '../lib/posts';
+
+interface Props { code: Code }
+const { code } = Astro.props;
+const t = copy[code];
+const guides = (await published()).filter(({ data }) => data.kind === 'guide');
+---
+<Shell title={`${t.guides}, Mattia Bruscia`} description={t.guides} code={code} sub="guides/">
+  <section class="body" aria-labelledby="guides-title">
+    <Title id="guides" text={t.guides} />
+    {!guides.length && <p>{t.guidesEmpty}</p>}
+    <ul class="news">
+      {guides.map(({ id, data }) => (
+        <li lang={data.lang} dir="auto">
+          <h3><a href={data.url ?? `/posts/${id}/`}>{data.title}</a></h3>
+          {data.summary && <p>{data.summary}</p>}
+        </li>
+      ))}
+    </ul>
+  </section>
+</Shell>

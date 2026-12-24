@@ -7,5 +7,7 @@ export default defineConfig({
   // Il sito non elabora immagini in build: senza questo servizio Astro richiede sharp.
   image: { service: passthroughImageService() },
   // I dialetti sono un gioco: restano raggiungibili dal menu, fuori dai motori di ricerca.
-  integrations: [sitemap({ filter: (page) => !/\/(romano|napoletano|siciliano|pugliese|trentino|toscano|veneto|sardo)\/$/.test(page) })],
+  // Il primo indirizzo della raccolta, già pubblico prima che le notizie avessero la loro pagina.
+  redirects: { '/posts/cyber-news': '/it/news/cybersecurity/' },
+  integrations: [sitemap({ filter: (page) => !/\.io\/(romano|napoletano|siciliano|pugliese|trentino|toscano|veneto|sardo)\//.test(page) })],
 });
