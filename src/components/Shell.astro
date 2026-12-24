@@ -64,7 +64,7 @@ const current = (page: string) => (page === sub ? 'page' : undefined);
       <a href={cv}>{t.cv}</a>
       <a href={`${path(code)}#message`} class="write">{t.write}</a>
     </footer>
-    <Keys t={t} />
+    <Keys t={t} news={news.length > 0} />
   </div>
   <script>import '../lib/page';</script>
 </BaseLayout>

@@ -2,16 +2,15 @@
 // La guida dei tasti e la riga di comando. I tasti sono in src/lib/keymap.js.
 import type { Copy } from '../lib/languages';
 
-interface Props { t: Copy }
-const { t } = Astro.props;
+interface Props { t: Copy; /** Ci sono notizie in cui cercare. */ news: boolean }
+const { t, news } = Astro.props;
 const rows = [
   [['j', 'k'], t.keysScroll],
   [['d', 'u'], t.keysHalf],
   [['gg', 'G'], t.keysEnds],
   [['J', 'K', ']]', '[['], t.change],
   [['H', 'L', 'gT', 'gt'], t.keysBranch],
-  [['/'], t.newsSearch],
-  [['n', 'N'], t.keysNews],
+  ...(news ? [[['/'], t.newsSearch], [['n', 'N'], t.keysNews]] as const : []),
   [[':'], t.keysCommand],
   [['Esc'], t.keysLeave],
   [['?'], t.keysHelp],
