@@ -5,7 +5,7 @@ import Title from './Title.astro';
 import PixelText from './PixelText.astro';
 import Languages from './Languages.astro';
 import { copy, dateTag, languages, type Code, type Copy } from '../lib/languages';
-import { published } from '../lib/posts';
+import { inSection, published, sectionOf, sections as feeds } from '../lib/posts';
 import { rail, type Lane } from '../lib/rail';
 import site from '../data/site.json';
 import scene from '../assets/scene.svg?raw';
@@ -22,7 +22,11 @@ const cv = '/CV-Mattia-Bruscia-EN.pdf';
 const mail = `mailto:${site.email}`;
 const sections = ['about', 'method', 'skills', 'projects', 'work', 'papers', 'study', 'posts'] as const;
 const method = ([['m1', 'm1t'], ['m2', 'm2t'], ['m3', 'm3t'], ['m4', 'm4t']] as const);
-const posts = await published();
+const all = await published();
+// Delle sezioni che arrivano da Notion la pagina mostra le ultime voci; tutte stanno nella loro pagina.
+const latest = 5;
+const news = feeds.map((feed) => ({ ...feed, posts: inSection(all, feed.slug).slice(0, latest) })).filter((feed) => feed.posts.length);
+const posts = all.filter((post) => !sectionOf(post));
 const kinds = { post: 'kindPost', video: 'kindVideo', link: 'kindLink' } as const;
 
 // Le righe della pagina, dalla più recente: ogni riga con una corsia ha un nodo nella timeline.
@@ -41,6 +45,7 @@ const track = rail([
   'w',
   null, // Posts
   ...posts.map(() => 'w' as const),
+  ...news.map(() => 'w' as const),
   null, // Che cosa leggo
   'w', // il prossimo passo: un messaggio
 ]);
@@ -144,13 +149,20 @@ const track = rail([
         <section id="posts" aria-labelledby="posts-title">
           <Row cell={track.next()}>
             <Title id="posts" text={t.posts} />
-            <p>{posts.length ? t.postsIntro : t.postsEmpty}</p>
+            <p>{posts.length || news.length ? t.postsIntro : t.postsEmpty}</p>
           </Row>
           {posts.map((post) => (
             <Row cell={track.next()} when={month(post.data.date.toISOString().slice(0, 7))}>
               <h3 lang={post.data.lang} dir="auto"><a href={post.data.url ?? `/posts/${post.id}/`}>{post.data.title}</a></h3>
               <p>{t[kinds[post.data.kind]]}{post.data.source && <>, <bdi>{post.data.source}</bdi></>}</p>
               {post.data.summary && <p lang={post.data.lang} dir="auto">{post.data.summary}</p>}
+            </Row>
+          ))}
+          {news.map((feed) => (
+            <Row cell={track.next()} when={month(feed.posts[0].data.date.toISOString().slice(0, 7))}>
+              <h3><a href={`/posts/${feed.slug}/`}>{feed.title}</a></h3>
+              <p lang={feed.lang} dir="auto">{feed.note}</p>
+              <ul class="news" lang={feed.lang} dir="auto">{feed.posts.map((post) => <li><a href={`/posts/${post.id}/`}>{post.data.title}</a></li>)}</ul>
             </Row>
           ))}
           <Row cell={track.next()}>

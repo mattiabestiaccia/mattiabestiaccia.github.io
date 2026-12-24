@@ -1,10 +1,13 @@
 name: Site
 
-# Ogni PR costruisce il sito; solo un push su main lo pubblica su GitHub Pages.
+# Il deploy dipende dalla build: se l'importazione fallisce resta online la versione precedente.
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,10 +17,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - run: node --test
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: node scripts/notion.mjs
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
       - uses: withastro/action@v6
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
