@@ -24,7 +24,7 @@ Astro 5 statico, CSS semplice, nessun framework per l'interfaccia.
 
 | Che cosa | Dove |
 |---|---|
-| La cornice di ogni pagina: testata, indice a due rami, barra | `src/components/Shell.astro` |
+| La cornice della pagina principale e degli approfondimenti | `src/components/Shell.astro` |
 | La pagina principale, uguale in tutte le lingue | `src/components/Home.astro` |
 | Gli approfondimenti: notizie di un tema, guide | `src/components/News.astro`, `Guides.astro` |
 | Fatti: link, date, ruoli, progetti, pubblicazioni, letture | `src/data/site.json` |
@@ -54,8 +54,8 @@ Un file Markdown in `src/content/posts/`; i campi sono in `src/content.config.ts
 
 Ogni ora `site.yml` lancia `scripts/notion.mjs`, che scarica tutte le voci tranne quelle con la casella «Non pubblicare» e ne fa post in `src/content/posts/<sezione>/`, fuori da git. Mettere la spunta toglie la notizia al giro dopo. Nessuno approva le notizie prima che escano: il filtro è l'unico controllo.
 
-- **La pagina di un tema** è `/news/<topic>/`, in ogni lingua: le notizie dell'ultimo giorno che ne ha, poi i giorni prima, chiusi. Ogni notizia ha il suo indirizzo in `/posts/<sezione>/<id>/`. La ricerca legge `/posts/<sezione>/index.json`, scaricato solo quando serve.
-- **Il riassunto** sotto il titolo viene dalla colonna «Riassunto». Se è vuota, si usano le prime frasi solo se la sezione iniziale comincia con un paragrafo, anche dopo immagini. Elenchi, blocchi di codice e il titolo della sezione successiva fermano la ricerca del paragrafo. Il riassunto passa dallo stesso filtro di `hold`.
+- **La pagina di un tema con notizie** è `/<lingua>/news/<topic>/`, senza il prefisso per l'inglese. Ogni notizia ha il suo indirizzo in `/posts/<sezione>/<id>/`. La ricerca legge `/posts/<sezione>/index.json`, scaricato al bisogno.
+- **Il riassunto** viene dalla colonna «Riassunto», soggetta al filtro `hold`. Se è vuota, si saltano i titoli iniziali e si cerca il primo blocco dopo le eventuali immagini. Da quel blocco si prendono le prime frasi solo se è un paragrafo.
 - **Una sezione nuova** è una voce in `src/data/notion.json`, con titolo, `topic` (l'indirizzo) e `topicName` (la voce dell'indice), `image` (un nome di `themes.json`) e `byline`, la firma in fondo a ogni notizia; la connessione Notion «Sito Brus» deve poter leggere quel database.
 - **Escono le sezioni di `keep` e i sottotitoli datati al loro interno.** Il filtro accetta titoli, paragrafi, elenchi semplici, immagini isolate e codice. Un formato sconosciuto nel testo da pubblicare o un termine di `hold` nel titolo, nell'ID o nel testo da pubblicare ferma la voce. Il registro riporta l'ID della pagina e il motivo, senza testo della voce.
 - **Per anticipare il ritiro di una notizia**, metti la spunta e avvia il workflow Site dalla scheda Actions sul ramo `main`.
