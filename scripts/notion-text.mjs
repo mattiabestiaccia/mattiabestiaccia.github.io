@@ -1,160 +1,226 @@
-// Dal Markdown di Notion (v2) a quello del sito. Il testo è un dato non fidato: passa solo ciò che è previsto.
-
-const plain = (text) => text.replace(/<[^>]*>/g, '').replace(/\\(.)/g, '$1').replace(/\s+/g, ' ').trim();
-const same = (a, b) => plain(a).replace(/\.$/, '').toLowerCase() === plain(b).replace(/\.$/, '').toLowerCase();
-const word = (text, term) => new RegExp(`(?<![\\p{L}\\p{N}])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu').test(text);
-const withoutTracking = (text) => text.replace(/([?&])utm_source=chatgpt\.com(&|(?=[)>\s#"']|$))/g, (_, before, after) => (after ? before : ''));
-const inline = new Set(['b', 'i', 's', 'u', 'code', 'br', 'span', 'mention', 'date', 'link-preview']);
-const voidTags = new Set(['area', 'base', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
-const imageHosts = /^(?:prod-files-secure\.s3\.us-west-2\.amazonaws\.com|(?:[^.]+\.)*(?:notion\.so|notion-static\.com|notionusercontent\.com))$/;
-
+const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '\n': '&#10;' };
+const decoded = Object.fromEntries(Object.entries(entities).map(([char, entity]) => [entity, char]));
+export const escapeHtml = (text) => text.replace(/[&<>"'\n]/g, (char) => entities[char]);
 export const slug = (text) => text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-/** Blocchi separati da righe vuote; un titolo colorato (<h1 color>) occupa più righe. */
-function blocks(markdown, protect) {
-  const tidy = markdown.replace(/\r\n?/g, '\n').replace(/\0/g, '')
-    .replace(/^ {0,3}((`|~)\2{2,})(?!\2)[^`\n]*(?:\n[\s\S]*?(^ {0,3}\1\2*[ \t]*$|(?![\s\S]))|$)/gm,
-      (source, _fence, _char, close) => `\n\n${protect(source, close ? 'code' : 'skip')}\n\n`)
-    .replace(/(?<![\\`])(`+)(?!`)(?:(?!\n[ \t]*\n)[\s\S])*?(?<!`)\1(?!`)/g,
-      (source) => protect(source, 'code'));
+const escapes = /\\([!-/:-@[-`{-~])/;
+const backticks = /(?<!`)(?<ticks>`+)(?!`)(?<literal>[^\n]*?)(?<!`)\k<ticks>(?!`)/;
+const codeTag = /<code>(?<code>[^\n]*?)<\/code>/;
+const tag = /<(?<closing>\/?)(?<name>[a-z][\w-]*)(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>/;
+const fenceOpen = /^(?<fence>(?<marker>`{3,}|~{3,})(?![`~])[^`\n]*)$/;
+const htmlBlock = /^(?:h[1-6]|callout|p|ol|ul|image)$/i;
+const voidTags = /^(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/i;
+const color = '(?: color="[\\w-]+")?';
+const imageHosts = /^(?:prod-files-secure\.s3\.us-west-2\.amazonaws\.com|(?:[^.]+\.)*(?:notion\.so|notion-static\.com|notionusercontent\.com))$/;
+const unknown = Symbol('unknown format');
 
-  let output = '';
-  let offset = 0;
-  let container;
-  for (const tag of tidy.matchAll(/<(\/?)([a-z][\w-]*)(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>/gi)) {
-    const [raw, closing, name] = tag;
-    if (tidy[tag.index - 1] === '\\') continue;
-    const type = name.toLowerCase();
-    const single = raw.endsWith('/>') || voidTags.has(type);
-    const end = tag.index + raw.length;
-    if (container) {
-      if (type !== container.type || single) continue;
-      container.depth += closing ? -1 : 1;
-      if (container.depth) continue;
-      const source = tidy.slice(offset, end);
-      output += `\n\n${type === 'callout' ? '' : protect(source, type === 'image' ? 'image' : 'skip')}\n\n`;
-      offset = end;
-      container = undefined;
-    } else if (!inline.has(type) && !/^h[1-6]$/.test(type)) {
-      output += tidy.slice(offset, tag.index);
-      if (single || closing) {
-        output += `\n\n${protect(raw, type === 'image' ? 'image' : 'skip')}\n\n`;
-        offset = end;
-      } else {
-        offset = tag.index;
-        container = { type, depth: 1 };
+const withoutTracking = (text) => text.replace(/([?&])utm_source=chatgpt\.com(&|(?=[)>\s#"']|$))/g,
+  (_, before, after) => (after ? before : ''));
+const plain = (text) => text.replace(/<[^>]*>/g, '').replace(new RegExp(escapes.source, 'g'), '$1').replace(/\s+/g, ' ').trim();
+const comparable = (text) => plain(text).replace(/\.$/, '').toLowerCase();
+const word = (text, term) => new RegExp(`(?<![\\p{L}\\p{N}])${term.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu').test(text);
+
+function* blocks(source) {
+  const tokens = new RegExp([
+    fenceOpen.source, escapes.source, backticks.source, codeTag.source, tag.source,
+    /<!--[\s\S]*?(?:-->|(?![\s\S]))/.source,
+    /(?<heading>^#{1,6}(?=[ \t]|$))|(?<newline>\n(?:[ \t]*\n)?)/.source,
+  ].join('|'), 'gim');
+  const containers = [];
+  let start = 0;
+  let standalone = false;
+  let callout = false;
+
+  for (let token; (token = tokens.exec(source));) {
+    const { fence, marker, name, closing, heading, newline } = token.groups;
+    const atLineStart = token.index === 0 || source[token.index - 1] === '\n';
+    const root = !containers.length && (heading || (name && !closing && atLineStart && htmlBlock.test(name)));
+
+    if (!containers.length && (root || fence)) {
+      if (token.index > start) yield { raw: source.slice(start, token.index).trimEnd() };
+      start = token.index;
+      standalone = true;
+      callout = name?.toLowerCase() === 'callout';
+    }
+    if (fence) {
+      const end = new RegExp(`^ {0,3}${marker[0]}{${marker.length},}[ \\t]*$`, 'gm');
+      end.lastIndex = tokens.lastIndex + 1;
+      const close = end.exec(source);
+      tokens.lastIndex = close ? end.lastIndex : source.length;
+      if (!containers.length) {
+        const raw = source.slice(start, tokens.lastIndex);
+        const code = close && source.slice(start + fence.length + 1, close.index).replace(/\n$/, '');
+        yield { raw, code, broken: !close };
+        start = tokens.lastIndex;
+        standalone = false;
       }
+    } else if (name) {
+      const type = name.toLowerCase();
+      if (!voidTags.test(type) && !token[0].endsWith('/>')) {
+        if (!closing) containers.push(type);
+        else if (containers.at(-1) === type) containers.pop();
+      }
+      if (callout && !containers.length) {
+        start = tokens.lastIndex;
+        standalone = false;
+        callout = false;
+      }
+    } else if (newline && !containers.length && (standalone || newline.length > 1)) {
+      if (token.index > start) yield { raw: source.slice(start, token.index).trimEnd() };
+      start = tokens.lastIndex;
+      standalone = false;
     }
   }
-
-  const tail = tidy.slice(offset);
-  output += container ? `\n\n${protect(tail, 'skip')}` : tail;
-  return output
-    .replace(/(<h([1-6])\b[^>]*>)([\s\S]*?)<\/h\2>/gi, (_, tag, level, text) =>
-      `\n\n${'#'.repeat(level)} ${protect(tag, 'skip')}${text.trim().replace(/\s*\n\s*/g, ' ')}\n\n`)
-    .replace(/^ {0,3}(#{1,6}[ \t]+.*)$/gm, '\n$1\n')
-    .split(/\n\s*\n/).map((block) => block.replace(/^\n+|\s+$/g, '')).filter(Boolean);
+  if (start < source.length) yield { raw: source.slice(start).trimEnd(), broken: Boolean(containers.length) };
 }
 
-/** Lascia i pochi tag senza attributi, toglie gli altri, accetta solo link http(s) e immagini copiate. */
-function clean(text) {
-  return withoutTracking(text)
-    .replace(/\\</g, '&lt;')
-    .replace(/<(\/?)(b|i|s|u|code|br)\s*\/?>/gi, (_, close, tag) => `\0${close}${tag.toLowerCase()}\0`)
-    .replace(/<[^>]*>/g, '')
-    .replace(/</g, '&lt;')
-    .replace(/\0(\/?[a-z]+)\0/g, '<$1>')
-    .replace(/\]\((?!https?:\/\/)/g, ']\\(')
-    .replace(/\]:/g, ']\\:');
-}
-
-function image(block) {
-  const markdown = block.match(/^!\[((?:\\.|[^\[\]\\]|\[(?:\\.|[^\[\]\\])*\])*)\]\(\s*(<[^<>\n]+>|\S+?)(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)$/d);
-  if (markdown) return { alt: markdown[1], address: markdown[2], range: markdown.indices[2] };
-
-  const tagged = block.match(/^<image\b([^>]*)>([\s\S]*?)<\/image>$|^<image\b([^>]*?)\s*\/>$/id);
-  if (!tagged) return null;
-  const group = tagged[1] === undefined ? 3 : 1;
-  const source = tagged[group].match(/(?:^|\s)source="([^"]*)"/d);
-  if (!source) return null;
-  const range = source.indices[1].map((index) => tagged.indices[group][0] + index);
-  return { alt: tagged[2] ?? '', address: source[1], range };
-}
-
-function allowedImage(address) {
+function httpUrl(address) {
+  const unwrapped = address.replace(/^<|>$/g, '').replace(/\\([()])/g, '$1');
+  if (!/^https?:\/\//i.test(unwrapped)) return null;
   try {
-    const url = new URL(address.replace(/^<|>$/g, '').replace(/\\([()])/g, '$1'));
-    return url.protocol === 'https:' && imageHosts.test(url.hostname) ? url.href : null;
+    return new URL(unwrapped);
   } catch {
     return null;
   }
 }
 
-/**
- * Tiene solo le sezioni elencate in `keep`: una sezione nuova o sconosciuta resta fuori.
- * Sotto una sezione tenuta passano anche i sottotitoli che sono una data, ma non dentro un sottotitolo escluso.
- * `held` dice perché la notizia non può uscire.
- */
-export function publicText(markdown, title, { keep, drop, hold }, id = '') {
-  const pieces = [];
-  const protect = (source, kind) => `\0${pieces.push({ source, kind }) - 1}\0`;
-  const restore = (text, kind) => text.replace(/\0(\d+)\0/g, (_, index) => {
-    const piece = pieces[index];
-    return !kind || piece.kind === kind ? piece.source : '';
+function inlineHtml(source) {
+  const tokens = new RegExp([
+    /\\(?<escaped>[!-/:-@[-`{-~])/.source, backticks.source, codeTag.source,
+    /<(?<break>br)\s*\/?>|<(?<close>\/?)(?<style>b|i|s|u)>/.source,
+    /(?<em>\*\*?)(?!\*)(?<marked>[^*\n]+)\k<em>(?!\*)/.source,
+    /\[(?<label>(?:\\.|[^\[\]\\\n])*)\]\((?<target><[^<>\n]+>|(?:\\[()]|[^\s<>\\()]|\([^\s<>\\()]*\))+)(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'))?\)/.source,
+  ].join('|'), 'g');
+  const tags = [];
+  let html = '';
+  let offset = 0;
+  const literalHtml = (text) => {
+    if (/[<`*]|!\[|\](?:\(|\[)/.test(text)) throw unknown;
+    return escapeHtml(text);
+  };
+
+  for (const token of source.matchAll(tokens)) {
+    const { escaped, literal, code, break: lineBreak, close, style, em, marked, label, target } = token.groups;
+    const gap = source.slice(offset, token.index);
+    if (target && gap.endsWith('!')) throw unknown;
+    html += literalHtml(gap);
+    offset = token.index + token[0].length;
+    if (escaped) html += escapeHtml(escaped);
+    else if (literal !== undefined || code !== undefined) {
+      const text = literal ?? code.replace(new RegExp(escapes.source, 'g'), '$1');
+      html += `<code>${escapeHtml(text)}</code>`;
+    } else if (lineBreak) html += '<br>';
+    else if (style) {
+      if (!close) tags.push(style);
+      else if (tags.pop() !== style) throw unknown;
+      html += `<${close}${style}>`;
+    } else if (em) {
+      const element = em.length === 2 ? 'b' : 'i';
+      html += `<${element}>${inlineHtml(marked)}</${element}>`;
+    } else {
+      const url = httpUrl(withoutTracking(target));
+      if (!url) throw unknown;
+      html += `<a href="${escapeHtml(url.href)}">${inlineHtml(label)}</a>`;
+    }
+  }
+  if (tags.length) throw unknown;
+  return html + literalHtml(source.slice(offset));
+}
+
+function image(raw) {
+  const markdown = raw.match(/^!\[((?:\\.|[^\[\]\\]|\[(?:\\.|[^\[\]\\])*\])*)\]\(\s*(<[^<>\n]+>|\S+?)(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)$/d);
+  if (markdown) return { alt: markdown[1], address: markdown[2], range: markdown.indices[2] };
+  const tagged = raw.match(new RegExp(`^<image${color} source="([^"]+)"${color}\\s*(?:/>|>([\\s\\S]*?)</image>)$`, 'd'));
+  return tagged && { alt: tagged[2] ?? '', address: tagged[1], range: tagged.indices[1] };
+}
+
+function prose(raw) {
+  const paragraph = raw.match(new RegExp(`^<p${color}>([\\s\\S]*)</p>$`));
+  const htmlList = raw.match(new RegExp(`^<(ul|ol)${color}>([\\s\\S]*)</\\1>$`));
+  const item = /^(?:([-*+])|(\d+)\.)[ \t]+(.+)$/;
+  let lines = [paragraph?.[1].trim() ?? raw];
+  let list;
+  if (htmlList) {
+    list = htmlList[1];
+    const items = new RegExp(`\\s*<li${color}>([\\s\\S]*?)</li>\\s*`, 'gy');
+    lines = htmlList[2].trim().split(items);
+    if (lines.length < 3 || lines.some((line, index) => index % 2 === 0 && line)) throw unknown;
+    lines = lines.filter((_, index) => index % 2 === 1).map((line) => line.trim());
+  } else if (item.test(raw.split('\n', 1)[0])) {
+    const entries = raw.split('\n').map((line) => line.match(item));
+    list = entries[0][1] ? 'ul' : 'ol';
+    if (entries.some((entry) => !entry || Boolean(entry[1]) !== (list === 'ul'))) throw unknown;
+    lines = entries.map((entry) => entry[3]);
+  }
+  const content = lines.map((line) => {
+    if (/^[ \t]*(?:#{1,6}(?=\s|$)|>|[-*+]\s|\d+\.\s|\[[^\]\n]+\]:|[-=]+\s*$)/m.test(line) ||
+        /^(?: {4}|\t)\S/m.test(line)) throw unknown;
+    return inlineHtml(line);
   });
-  const privateTerm = (text) => hold.some((term) => word(withoutTracking(text), term));
-  const privateText = (text) => privateTerm(text) || privateTerm(plain(text));
-  const heldPrivate = { body: '', images: [], held: 'names a private term' };
+  return list ? `<${list}><li>${content.join('</li><li>')}</li></${list}>` : `<p>${content[0]}</p>`;
+}
+
+export function publicText(markdown, title, { keep, drop, hold }, id = '') {
+  const privateText = (text) => hold.some((term) => word(withoutTracking(text), term) || word(withoutTracking(plain(text)), term));
+  const stopped = (held) => ({ body: '', images: [], held });
+  const heldPrivate = () => stopped('names a private term');
+  if (privateText(title) || privateText(id) || privateText(slug(id))) return heldPrivate();
+
   const out = [];
   const images = [];
   let open = false;
   let parent = false;
   let closed = Infinity;
-  if (privateText(title) || privateText(id) || privateText(slug(id))) return heldPrivate;
-
-  for (const block of blocks(markdown, protect)) {
-    const heading = block.match(/^(#{1,6})[ \t]+(.*)$/);
-    if (heading) {
-      const level = heading[1].length;
-      const text = plain(restore(heading[2]));
-      const listed = keep.some((name) => same(name, text));
-      if (level < 3) parent = listed;
-      if (level <= closed) closed = Infinity;
-      open = listed || (level > 2 && level < closed && parent && /^\d{4}-\d{2}-\d{2}\b/.test(text));
-      if (!open) closed = Math.min(closed, level);
-      if (open) {
-        if (privateText(restore(heading[2]))) return heldPrivate;
-        out.push(`${level < 3 ? '##' : '###'} ${clean(text).replace(/!\[/g, '&#33;[')}`);
+  try {
+    for (const { raw, code, broken } of blocks(markdown.replace(/\r\n?/g, '\n').replace(/\0/g, ''))) {
+      if (!raw) continue;
+      const atx = raw.match(/^(#{1,6})(?:[ \t]+([^\n]*))?$/);
+      const tagged = raw.match(new RegExp(`^<h([1-6])${color}>([\\s\\S]*?)</h\\1>$`));
+      if (!broken && code === undefined && (atx || tagged)) {
+        const level = atx ? atx[1].length : Number(tagged[1]);
+        const label = (tagged?.[2] ?? atx?.[2] ?? '').trim().replace(/[ \t]+#+[ \t]*$/, '');
+        const listed = keep.some((name) => comparable(name) === comparable(label));
+        if (level <= closed) closed = Infinity;
+        open = level < closed && (listed || (level > 2 && parent && /^\d{4}-\d{2}-\d{2}\b/.test(plain(label))));
+        if (level < 3) parent = open;
+        if (!open) closed = Math.min(closed, level);
+        if (open) {
+          if (privateText(raw)) return heldPrivate();
+          const element = level < 3 ? 'h2' : 'h3';
+          const html = inlineHtml(label);
+          if (privateText(html)) return heldPrivate();
+          out.push({ level, html: `<${element}>${html}</${element}>` });
+        }
+        continue;
       }
-      continue;
-    }
+      if (!open || (!broken && drop.some((label) => plain(raw).includes(label)))) continue;
 
-    if (!open) continue;
-    const raw = restore(block);
-    if (drop.some((label) => plain(raw).includes(label))) continue;
-    const asset = block.replace(/^\0(\d+)\0$/, (marker, index) =>
-      pieces[index].kind === 'image' ? pieces[index].source : marker);
-    const picture = image(asset);
-    const url = picture && allowedImage(picture.address);
-    const candidate = url ? asset.slice(0, picture.range[0]) + asset.slice(picture.range[1]) : raw;
-    if (privateText(restore(candidate))) return heldPrivate;
-    if (same(raw, title)) continue;
-
-    if (picture) {
-      if (url) {
-        const alt = plain(restore(picture.alt).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1'))
-          .replace(/[\\\[\]<>&`!*_~]/g, '\\$&');
-        images.push({ url, alt });
-        out.push(`\0I${images.length - 1}\0`);
+      const picture = code === undefined && image(raw);
+      const url = picture && httpUrl(picture.address);
+      const copy = url?.protocol === 'https:' && imageHosts.test(url.hostname);
+      const signed = copy && (url.searchParams.has('X-Amz-Signature') || url.searchParams.has('signature'));
+      const candidate = signed ? raw.slice(0, picture.range[0]) + raw.slice(picture.range[1]) : raw;
+      if (privateText(candidate)) return heldPrivate();
+      if (broken || (picture && !copy)) throw unknown;
+      if (picture) {
+        const caption = inlineHtml(picture.alt);
+        if (privateText(caption)) return heldPrivate();
+        const alt = plain(caption)
+          .replace(/&(amp|lt|gt|quot|#39|#10);/g, (entity) => decoded[entity])
+          .replace(/\s+/g, ' ').trim();
+        out.push({ html: `\0I${images.length}\0` });
+        images.push({ url: url.href, alt });
+      } else {
+        const html = code === undefined ? prose(raw) : `<pre><code>${escapeHtml(code)}</code></pre>`;
+        if (privateText(html)) return heldPrivate();
+        if (code !== undefined || comparable(html) !== comparable(title)) out.push({ html });
       }
-      continue;
     }
-    const cleaned = clean(block);
-    if (/!\[/.test(cleaned)) continue;
-    const text = restore(cleaned, 'code');
-    if (text) out.push(text);
+  } catch (error) {
+    if (error === unknown) return stopped('uses a format the site does not know');
+    throw error;
   }
-  // Un titolo rimasto senza testo non serve.
-  const body = out.filter((block, i) => !block.startsWith('#') || (out[i + 1] && !out[i + 1].startsWith('## ') && !(block.startsWith('### ') && out[i + 1].startsWith('#')))).join('\n\n');
-  return { body, images, held: body ? null : 'has no public section' };
+  const body = out.filter(({ level }, index) => !level || (out[index + 1] && !(out[index + 1].level <= level)))
+    .map(({ html }) => html).join('\n');
+  return body ? { body, images, held: null } : stopped('has no public section');
 }

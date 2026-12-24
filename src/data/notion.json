@@ -9,7 +9,7 @@
       "properties": { "publish": "Pubblica", "title": "Titolo", "date": "Data notizia", "id": "ID notizia" },
       "keep": ["Cosa cambia", "Aggiornamenti e fonti", "Bollettini e documentazione"],
       "drop": ["Bollettino o risposta originale", "Esito:"],
-      "hold": ["Brus", "Bruscia", "Mattia", "bruscia95", "mattiabestiaccia", "chatgpt.com", "notion.so", "app.notion.com"]
+      "hold": ["Brus", "Bruscia", "Mattia", "bruscia95", "mattiabestiaccia", "chatgpt.com", "chat.openai.com", "claude.ai/chat", "claude.ai/share", "gemini.google.com/share", "notion.so", "app.notion.com", "notion.site"]
     }
   ]
 }

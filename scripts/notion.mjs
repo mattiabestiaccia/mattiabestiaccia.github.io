@@ -1,7 +1,7 @@
 // Scarica da Notion le voci con la casella di pubblicazione e ne fa post, una cartella per sezione.
 // Le sezioni stanno in src/data/notion.json; la chiave, di sola lettura, in NOTION_TOKEN.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { publicText, slug } from './notion-text.mjs';
+import { escapeHtml, publicText, slug } from './notion-text.mjs';
 
 const token = process.env.NOTION_TOKEN;
 if (!token) throw new Error('NOTION_TOKEN is missing');
@@ -68,7 +68,10 @@ for (const section of sections) {
     const date = page.properties[properties.date]?.date?.start?.slice(0, 10);
     const id = text(page.properties[properties.id]);
     const name = slug(id) || slug(page.id);
-    if (!title || !date || names.has(name)) { hold(page, 'lacks a title, a date or its own ID'); continue; }
+    if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date) || names.has(name)) {
+      hold(page, 'lacks a title, a date or its own ID');
+      continue;
+    }
 
     const source = await notion(`/pages/${page.id}/markdown?markdown_version=v2`);
     if (source.truncated) { hold(page, 'arrived incomplete'); continue; }
@@ -79,9 +82,9 @@ for (const section of sections) {
     for (const [i, { url, alt }] of images.entries()) {
       const path = await saveImage(url, `${section.slug}-${name}-${i + 1}`).catch(() => null);
       if (!path) console.log(`::warning::${section.slug}: page ${slug(page.id)} has an image that could not be copied`);
-      copied.push(path ? `![${alt}](${path})` : '');
+      copied.push(path ? `<img src="${escapeHtml(path)}" alt="${escapeHtml(alt)}">` : '');
     }
-    const post = body.replace(/\0I(\d+)\0/g, (_, index) => copied[index]);
+    const post = body.replace(/\0I(\d+)\0\n?/g, (_, index) => copied[index] ? `${copied[index]}\n` : '').trimEnd();
     names.add(name);
     const front = `---\ntitle: ${JSON.stringify(title)}\ndate: ${date}\nlang: ${section.lang}\n---\n`;
     await writeFile(`${folder}/${name}.md`, `${front}\n${post}\n`);
