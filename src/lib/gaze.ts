@@ -20,13 +20,17 @@ export class Gaze {
   private nap = 0;
 
   constructor(private el: SVGElement, private calm: MediaQueryList) {
-    let waiting = false;
+    let frame = 0;
     addEventListener('pointermove', (event) => {
-      if (event.pointerType !== 'mouse' || waiting) return;
-      waiting = true;
-      requestAnimationFrame(() => { waiting = false; this.look(event.clientX, event.clientY); });
+      if (event.pointerType !== 'mouse' || frame) return;
+      frame = requestAnimationFrame(() => { frame = 0; this.look(event.clientX, event.clientY); });
     }, { passive: true });
-    document.documentElement.addEventListener('pointerleave', () => { this.x = this.y = 0; delete this.el.dataset.near; this.draw(); });
+    document.documentElement.addEventListener('pointerleave', () => {
+      cancelAnimationFrame(frame);
+      frame = this.x = this.y = 0;
+      delete this.el.dataset.near;
+      this.draw();
+    });
     this.blink();
     this.frown();
     this.doze();

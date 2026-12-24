@@ -240,7 +240,7 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 .io[data-near] .big { display: inline; }
 .io[data-near]:not([data-near="near"]) .r2 { display: inline; }
 .io[data-near]:not([data-near="near"]) .big { animation: shiver 0.16s steps(1) infinite; }
-.io .right { animation-delay: -0.08s; }
+.io[data-near]:not([data-near="near"]) .right { animation-delay: -0.08s; }
 .left .gaze { transform: var(--left, none); }
 .right .gaze { transform: var(--right, none); }
 .io[data-near="left"] .left > :not(.shut), .io[data-near="right"] .right > :not(.shut) { display: none; }
