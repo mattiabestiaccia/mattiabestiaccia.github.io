@@ -65,7 +65,7 @@
   "since": "dal {y}",
   "postsIntro": "Quello che scrivo, registro e me tengo da parte su agenti e harness.",
   "postsEmpty": "Qua nun c’è ancora gnente. Pe’ mo me trovi su LinkedIn e GitHub.",
-  "deep": "P’annà a fonno",
+  "deep": "Newsletters",
   "news": "Notizie",
   "guides": "Guide e tutorial",
   "guidesEmpty": "Ancora gnente qua. La prima guida ariva.",
@@ -110,5 +110,7 @@
   "sourcesHelp": "Domini citati nelle notizie pubblicate. Il numero indica quante notizie citano la fonte.",
   "sourcesLatest": "Ultima citazione",
   "sourcesCount": "notizie",
-  "sourcesEmpty": "Ancora nessuna fonte."
+  "sourcesEmpty": "Ancora nessuna fonte.",
+  "newsOriginal": "Fonte originale",
+  "newsDetails": "Scheda"
 }

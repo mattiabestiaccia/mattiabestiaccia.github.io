@@ -28,3 +28,13 @@ test('la lista si aggiorna automaticamente quando viene pubblicata una nuova fon
   assert.deepEqual(citedSources([post('<a href="https://openai.com/index/new">New</a>'), ...first]).map(r=>r.domain),
     ['developers.openai.com', 'openai.com']);
 });
+
+test('la notizia punta alla fonte esplicita o al primo bollettino pubblico', async () => {
+  const { primarySource } = await import('../src/lib/sources.mjs');
+  const body = '<h2>Cosa cambia</h2><p><a href="https://example.com/background">Contesto</a></p><h2>Bollettini e documentazione</h2><ul><li><a href="https://vendor.example/advisory?a=1&amp;b=2">Fonte</a></li></ul>';
+  assert.equal(primarySource(body, 'https://official.example/news'), 'https://official.example/news');
+  assert.equal(primarySource(body), 'https://vendor.example/advisory?a=1&b=2');
+  assert.equal(primarySource(body, 'javascript:alert(1)'), 'https://vendor.example/advisory?a=1&b=2');
+  assert.equal(primarySource('<h2>Cosa cambia</h2><a href="https://vendor.example/update">Source</a>'), 'https://vendor.example/update');
+  assert.equal(primarySource('<p>No link</p>'), undefined);
+});

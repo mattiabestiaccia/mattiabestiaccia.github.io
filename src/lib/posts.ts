@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { sections as configured } from '../data/notion.json';
+import { primarySource } from './sources.mjs';
 
 export interface Provider { name: string; image: string }
 export interface Section {
@@ -32,6 +33,8 @@ export type Post = CollectionEntry<'posts'>;
 export const inSection = (posts: Post[], slug: string) => posts.filter((post) => post.id.startsWith(`${slug}/`));
 export const sectionOf = (post: Post) => sections.find((section) => post.id.startsWith(`${section.slug}/`));
 export const inTopic = (posts: Post[], topic: Topic) => posts.filter((post) => topic.slugs.some((slug) => post.id.startsWith(`${slug}/`)));
+
+export const newsSource = (post: Post) => primarySource(post.body ?? '', post.data.sourceUrl);
 
 export const dayOf = (post: Post) => post.data.date.toISOString().slice(0, 10);
 

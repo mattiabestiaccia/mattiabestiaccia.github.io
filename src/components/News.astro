@@ -7,9 +7,10 @@ import ThemeImage from './ThemeImage.astro';
 import NewsSearch from './NewsSearch.astro';
 import NewsList from './NewsList.astro';
 import ProviderBadge from './ProviderBadge.astro';
+import NewsEntry from './NewsEntry.astro';
 import SourceRegistry from './SourceRegistry.astro';
 import { copy, dayName, type Code } from '../lib/languages';
-import { byDay, sectionOf, type Post, type Topic } from '../lib/posts';
+import { byDay, type Post, type Topic } from '../lib/posts';
 import { rail } from '../lib/rail';
 import puffer from '../assets/puffer.svg?raw';
 
@@ -17,23 +18,35 @@ interface Props { code: Code; section: Topic; posts: Post[] }
 const { code, section, posts } = Astro.props;
 const t = copy[code];
 const magi = section.topic === 'magi-system';
+const cyber = section.topic === 'cybersecurity';
+const cover = magi
+  ? { src: '/magi/cover.png', width: 2048, height: 1408, alt: 'Magi System, evoluzione LLM: Melchior Anthropic, Balthasar OpenAI, Casper Google. Avanti alle notizie.' }
+  : cyber
+    ? { src: '/cyber/cover.png', width: 2048, height: 1040, alt: 'Illustrazione pixel art Cybersecurity, figura e circuiti luminosi.' }
+    : undefined;
 const [today, ...before] = byDay(posts);
 const track = rail(Array(1 + (today?.posts.length ?? 0) + before.length).fill('w'));
 ---
 <Shell title={`${section.title}, Mattia Bruscia`} description={`${t.news}: ${section.topicName}`} code={code} sub={`news/${section.topic}/`}>
+  {cover && <div class:list={["newsletter-cover", magi ? "magi-cover" : "cyber-cover"]}>
+    {magi ? <a class="cover-link" href="#magi-news" lang="it"><img {...cover} fetchpriority="high" /></a>
+      : <img {...cover} lang="it" fetchpriority="high" />}
+    <div class="cover-heading">
+      <h2 class="t" lang={section.lang}><span class="sr">{section.title}</span><span class="ink" aria-hidden="true"><PixelText text={section.title} /></span></h2>
+      {section.subtitle && <p class="magi-subtitle" lang="en">{section.subtitle}</p>}
+    </div>
+  </div>}
   <div class="flow">
     <Row cell={track.next()} kind="top">
-      <div class="masthead">
-        {!magi && <ThemeImage name={section.image} />}
+      {cover ? today && <p class="newsletter-date"><time datetime={today.day}>{dayName(today.day, code)}</time></p>
+      : <div class="masthead">
+        <ThemeImage name={section.image} />
         <div>
           <h2 class="t" lang={section.lang}><span class="sr">{section.title}</span><span class="ink" aria-hidden="true"><PixelText text={section.title} /></span></h2>
           {section.subtitle && <p class="magi-subtitle" lang="en">{section.subtitle}</p>}
           {today && <p><time datetime={today.day}>{dayName(today.day, code)}</time></p>}
         </div>
-      </div>
-      {magi && <a class="magi-cover" href="#magi-news" lang="it">
-        <img src="/magi/cover.png" width="2048" height="1408" alt="Magi System, evoluzione LLM: Melchior Anthropic, Balthasar OpenAI, Casper Google. Avanti alle notizie." fetchpriority="high" />
-      </a>}
+      </div>}
       {section.providers.length > 0 && <div class="magi-legend" id={magi ? "magi-news" : undefined} tabindex={magi ? -1 : undefined}>{section.providers.map((provider) => <ProviderBadge provider={provider} />)}</div>}
       <SourceRegistry posts={posts} section={section} t={t} />
       {today ? <NewsSearch slug={section.slug} t={t} lang={section.lang} /> : <p class="quiet magi-empty">{t.newsEmpty}</p>}
@@ -41,9 +54,7 @@ const track = rail(Array(1 + (today?.posts.length ?? 0) + before.length).fill('w
     {today?.posts.map((post) => (
       <Row cell={track.next()} kind="story">
         <article class="card" lang={section.lang} dir="ltr">
-          {sectionOf(post)?.provider && <ProviderBadge provider={sectionOf(post)!.provider!} />}
-          <h3><a href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
-          {post.data.summary && <p>{post.data.summary}</p>}
+          <NewsEntry post={post} level={3} t={t} />
         </article>
       </Row>
     ))}
@@ -52,7 +63,7 @@ const track = rail(Array(1 + (today?.posts.length ?? 0) + before.length).fill('w
         {i === 0 && <h3 class="before">{t.newsBefore}</h3>}
         <details>
           <summary><time datetime={day}>{dayName(day, code)}</time><span class="quiet">{posts.length}</span></summary>
-          <NewsList posts={posts} lang={section.lang} />
+          <NewsList posts={posts} lang={section.lang} t={t} />
         </details>
       </Row>
     ))}

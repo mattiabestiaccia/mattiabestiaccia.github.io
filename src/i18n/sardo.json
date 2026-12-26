@@ -65,7 +65,7 @@
   "since": "dae su {y}",
   "postsIntro": "Su chi iscrio, registro e pòngio a banda subra de agentes e harness.",
   "postsEmpty": "Inoghe galu nudda. Pro como mi agatas in LinkedIn e GitHub.",
-  "deep": "Pro ischire de prus",
+  "deep": "Newsletters",
   "news": "Novas",
   "guides": "Ghias e tutorial",
   "guidesEmpty": "Inoghe galu nudda. Sa prima ghia est arribende.",
@@ -110,5 +110,7 @@
   "sourcesHelp": "Domini citati nelle notizie pubblicate. Il numero indica quante notizie citano la fonte.",
   "sourcesLatest": "Ultima citazione",
   "sourcesCount": "notizie",
-  "sourcesEmpty": "Ancora nessuna fonte."
+  "sourcesEmpty": "Ancora nessuna fonte.",
+  "newsOriginal": "Fonte originale",
+  "newsDetails": "Scheda"
 }

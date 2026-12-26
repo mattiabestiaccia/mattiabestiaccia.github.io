@@ -65,7 +65,7 @@
   "since": "di lu {y}",
   "postsIntro": "Chiddu ca scrivu, riggistru e mi sarbu supra agenti e harness.",
   "postsEmpty": "Ancora nenti ccà. Pi ora mi trovi supra LinkedIn e GitHub.",
-  "deep": "P’apprufunniri",
+  "deep": "Newsletters",
   "news": "Nutizzi",
   "guides": "Guidi e tutorial",
   "guidesEmpty": "Ccà ancora nenti. A prima guida arriva.",
@@ -110,5 +110,7 @@
   "sourcesHelp": "Domini citati nelle notizie pubblicate. Il numero indica quante notizie citano la fonte.",
   "sourcesLatest": "Ultima citazione",
   "sourcesCount": "notizie",
-  "sourcesEmpty": "Ancora nessuna fonte."
+  "sourcesEmpty": "Ancora nessuna fonte.",
+  "newsOriginal": "Fonte originale",
+  "newsDetails": "Scheda"
 }

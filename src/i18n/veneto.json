@@ -65,7 +65,7 @@
   "since": "dal {y}",
   "postsIntro": "Queo che scrivo, registro e tegno da parte su agenti e harness.",
   "postsEmpty": "Qua no ghe xe gnancora gnente. Par desso me catè su LinkedIn e GitHub.",
-  "deep": "Par ’ndar in fondo",
+  "deep": "Newsletters",
   "news": "Notissie",
   "guides": "Guide e tutorial",
   "guidesEmpty": "Qua no ghe xe ncora gnente. A prima guida riva.",
@@ -110,5 +110,7 @@
   "sourcesHelp": "Domini citati nelle notizie pubblicate. Il numero indica quante notizie citano la fonte.",
   "sourcesLatest": "Ultima citazione",
   "sourcesCount": "notizie",
-  "sourcesEmpty": "Ancora nessuna fonte."
+  "sourcesEmpty": "Ancora nessuna fonte.",
+  "newsOriginal": "Fonte originale",
+  "newsDetails": "Scheda"
 }

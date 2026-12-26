@@ -1,0 +1,17 @@
+---
+import { newsSource, sectionOf, type Post } from '../lib/posts';
+import type { Copy } from '../lib/languages';
+import ProviderBadge from './ProviderBadge.astro';
+interface Props { post: Post; level: 3 | 4; t: Copy }
+const { post, level, t } = Astro.props;
+const provider = sectionOf(post)?.provider;
+const detail = `/posts/${post.id}/`;
+const source = newsSource(post);
+const Heading = level === 3 ? 'h3' : 'h4';
+---
+<a class="news-primary" href={source || detail} title={source ? t.newsOriginal : undefined}>
+  {provider && <ProviderBadge provider={provider} />}
+  <Heading>{post.data.title}{source && <span class="news-external" aria-hidden="true"> ↗</span>}</Heading>
+  {post.data.summary && <p>{post.data.summary}</p>}
+</a>
+{source && <a class="news-detail quiet" href={detail}>{t.newsDetails}</a>}

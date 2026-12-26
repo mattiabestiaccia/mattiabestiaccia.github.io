@@ -10,6 +10,7 @@ const posts = defineCollection({
     kind: z.enum(['post', 'video', 'link', 'guide']).default('post'),
     summary: z.string().optional(),
     source: z.string().optional(),
+    sourceUrl: z.string().url().optional(),
     url: z.string().url().optional(),
     lang: z.string().default('en'),
     draft: z.boolean().default(false),
