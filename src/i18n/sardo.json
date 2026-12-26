@@ -105,5 +105,10 @@
     "Ita bellu!",
     "Mih!"
   ],
-  "newsEmpty": "Ancora peruna nova. Sas primas novas ant a arribare inoghe."
+  "newsEmpty": "Ancora peruna nova. Sas primas novas ant a arribare inoghe.",
+  "sourcesTitle": "Fonti utilizzate",
+  "sourcesHelp": "Domini citati nelle notizie pubblicate. Il numero indica quante notizie citano la fonte.",
+  "sourcesLatest": "Ultima citazione",
+  "sourcesCount": "notizie",
+  "sourcesEmpty": "Ancora nessuna fonte."
 }

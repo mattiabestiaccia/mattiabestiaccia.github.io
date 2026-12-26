@@ -105,5 +105,10 @@
     "Talìa!",
     "Bedda matri!"
   ],
-  "newsEmpty": "Ancora nudda nutizzia. Li primi novità cumparirannu cca."
+  "newsEmpty": "Ancora nudda nutizzia. Li primi novità cumparirannu cca.",
+  "sourcesTitle": "Fonti utilizzate",
+  "sourcesHelp": "Domini citati nelle notizie pubblicate. Il numero indica quante notizie citano la fonte.",
+  "sourcesLatest": "Ultima citazione",
+  "sourcesCount": "notizie",
+  "sourcesEmpty": "Ancora nessuna fonte."
 }
