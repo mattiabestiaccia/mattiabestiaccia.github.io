@@ -433,6 +433,11 @@ test('Magi importa tre fonti ufficiali e non pubblica le altre, con date e ID st
 
 test('solo una nuova raccolta in attivazione può non essere ancora connessa', async () => {
   const { cwd, run } = await site();
+  await assert.rejects(run({ PENDING: 'google' }), /Notion answered 404/);
+  const configPath = join(cwd, 'src/data/notion.json');
+  const config = JSON.parse(await readFile(configPath, 'utf8'));
+  config.sections.find(({ slug }) => slug === 'magi-google').onboarding = true;
+  await writeFile(configPath, JSON.stringify(config));
   const { stdout } = await run({ PENDING: 'google' });
   assert.match(stdout, /magi-google: Notion connection not yet granted/);
   assert.deepEqual(await readdir(join(cwd, 'src/content/posts/magi-google')), []);

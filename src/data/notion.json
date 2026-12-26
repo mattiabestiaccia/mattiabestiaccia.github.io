@@ -99,7 +99,6 @@
         "app.notion.com",
         "notion.site"
       ],
-      "onboarding": true,
       "sourceDomains": [
         "anthropic.com",
         "claude.com",
@@ -164,7 +163,6 @@
         "app.notion.com",
         "notion.site"
       ],
-      "onboarding": true,
       "sourceDomains": [
         "openai.com",
         "openai.github.io"
@@ -228,7 +226,6 @@
         "aistudio.google.com/app",
         "aistudio.google.com/prompts"
       ],
-      "onboarding": true,
       "sourceDomains": [
         "blog.google",
         "deepmind.google",
