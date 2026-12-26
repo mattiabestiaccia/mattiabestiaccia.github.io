@@ -52,7 +52,7 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
   };
   /** Le notizie in vista: i risultati della ricerca, oppure le schede e i giorni. */
   const result = (by: number) => {
-    const all = [...document.querySelectorAll<HTMLElement>('.found a, .card a, .day summary, .day[open] a, .day details[open] a')]
+    const all = [...document.querySelectorAll<HTMLElement>('.found a:not(.news-detail), .card a:not(.news-detail), .day summary, .day[open] a:not(.news-detail), .day details[open] a:not(.news-detail)')]
       .filter((el) => el.getClientRects().length);
     const now = all.indexOf(document.activeElement as HTMLElement);
     const next = all[now < 0 ? (by > 0 ? by - 1 : all.length + by) : Math.max(0, Math.min(all.length - 1, now + by))];

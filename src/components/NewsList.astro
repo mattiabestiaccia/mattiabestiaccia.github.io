@@ -1,18 +1,17 @@
 ---
 // Titolo e riassunto di ogni notizia di un giorno.
-import { sectionOf, type Post } from '../lib/posts';
-import ProviderBadge from './ProviderBadge.astro';
+import type { Post } from '../lib/posts';
+import type { Copy } from '../lib/languages';
+import NewsEntry from './NewsEntry.astro';
 
-interface Props { posts: Post[]; lang: string }
-const { posts, lang } = Astro.props;
+interface Props { posts: Post[]; lang: string; t: Copy }
+const { posts, lang, t } = Astro.props;
 ---
 <ul class="news" lang={lang} dir="ltr">
   {posts.map((post) => (
     <li>
       <i class="n w" aria-hidden="true"></i>
-      {sectionOf(post)?.provider && <ProviderBadge provider={sectionOf(post)!.provider!} />}
-      <h4><a href={`/posts/${post.id}/`}>{post.data.title}</a></h4>
-      {post.data.summary && <p>{post.data.summary}</p>}
+      <NewsEntry post={post} level={4} t={t} />
     </li>
   ))}
 </ul>

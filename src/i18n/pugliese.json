@@ -65,7 +65,7 @@
   "since": "da u {y}",
   "postsIntro": "Cudde ca scrive, reggìstre e me stìpe sope a aggènde e harness.",
   "postsEmpty": "Angòre nudde dò. Pe mò me iacchie sope a LinkedIn e GitHub.",
-  "deep": "Pe scì a funne",
+  "deep": "Newsletters",
   "news": "Notìzie",
   "guides": "Guide e tutorial",
   "guidesEmpty": "Dò angore nudde. La prima guide arrive.",
@@ -110,5 +110,7 @@
   "sourcesHelp": "Domini citati nelle notizie pubblicate. Il numero indica quante notizie citano la fonte.",
   "sourcesLatest": "Ultima citazione",
   "sourcesCount": "notizie",
-  "sourcesEmpty": "Ancora nessuna fonte."
+  "sourcesEmpty": "Ancora nessuna fonte.",
+  "newsOriginal": "Fonte originale",
+  "newsDetails": "Scheda"
 }

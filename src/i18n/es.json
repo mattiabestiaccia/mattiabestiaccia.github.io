@@ -65,7 +65,7 @@
   "since": "desde {y}",
   "postsIntro": "Lo que escribo, grabo y guardo sobre agentes y harness.",
   "postsEmpty": "Aún no hay nada aquí. Hasta el primer post, me encuentras en LinkedIn y GitHub.",
-  "deep": "A fondo",
+  "deep": "Newsletters",
   "news": "Noticias",
   "guides": "Guías y tutoriales",
   "guidesEmpty": "Aún no hay nada aquí. La primera guía llegará.",
@@ -107,5 +107,7 @@
   "sourcesHelp": "Dominios citados en las noticias publicadas. El número indica cuántas noticias citan la fuente.",
   "sourcesLatest": "Última cita",
   "sourcesCount": "noticias",
-  "sourcesEmpty": "Aún no hay fuentes."
+  "sourcesEmpty": "Aún no hay fuentes.",
+  "newsOriginal": "Fuente original",
+  "newsDetails": "Ficha"
 }

@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { dayOf, inTopic, plainText, published, sectionOf, topics, type Post } from '../../../lib/posts';
+import { dayOf, newsSource, inTopic, plainText, published, sectionOf, topics, type Post } from '../../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await published();
@@ -11,5 +11,5 @@ export async function getStaticPaths() {
 
 /** In produzione si indicizzano solo le notizie pubblicate. */
 export const GET: APIRoute<{ posts: Post[] }> = ({ props }) => Response.json(props.posts.map((post) => ({
-  url: `/posts/${post.id}/`, title: post.data.title, summary: post.data.summary, day: dayOf(post), text: plainText(post.body ?? ''), provider: sectionOf(post)?.provider,
+  url: `/posts/${post.id}/`, sourceUrl: newsSource(post), title: post.data.title, summary: post.data.summary, day: dayOf(post), text: plainText(post.body ?? ''), provider: sectionOf(post)?.provider,
 })));

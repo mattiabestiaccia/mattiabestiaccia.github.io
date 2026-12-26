@@ -65,7 +65,7 @@
   "since": "since {y}",
   "postsIntro": "What I write, record and find worth keeping about agents and harnesses.",
   "postsEmpty": "Nothing here yet. Until the first post, you can find me on LinkedIn and GitHub.",
-  "deep": "Deep dives",
+  "deep": "Newsletters",
   "news": "News",
   "guides": "Guides and tutorials",
   "guidesEmpty": "Nothing here yet. The first guide is on its way.",
@@ -107,5 +107,7 @@
   "sourcesHelp": "Domains cited in published news. The number indicates how many articles cite the source.",
   "sourcesLatest": "Latest citation",
   "sourcesCount": "articles",
-  "sourcesEmpty": "No sources yet."
+  "sourcesEmpty": "No sources yet.",
+  "newsOriginal": "Original source",
+  "newsDetails": "Details"
 }

@@ -3,10 +3,16 @@
 const escaped = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#10': '\n' };
 const decode = (value) => value.replace(/&(amp|lt|gt|quot|#39|#10);/g, (_, entity) => escaped[entity]);
 
-function sourceOf(address) {
+function httpURL(address) {
   let url;
-  try { url = new URL(decode(address)); } catch { return null; }
+  try { url = new URL(address); } catch { return null; }
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return null;
+  return url;
+}
+
+function sourceOf(address) {
+  const url = httpURL(decode(address));
+  if (!url) return null;
   const host = url.hostname.replace(/^www\./, '');
   // Su GitHub/GitLab il dominio da solo non identifica l'autore della fonte.
   // Raggruppiamo per organizzazione mantenendo il riferimento originale.
@@ -33,4 +39,28 @@ export function citedSources(posts) {
     }
   }
   return [...sources.values()].sort((a, b) => a.domain.localeCompare(b.domain, 'en'));
+}
+
+// La scheda può avere una URL ufficiale esplicita, oppure più fonti nei
+// bollettini. In quel caso si usa la prima fonte della sezione pubblicata;
+// soltanto se manca, si cerca il primo collegamento pubblico del corpo.
+export function primarySource(body = '', official) {
+  const verified = httpURL(official);
+  if (verified) return verified.href;
+  const first = (html) => {
+    for (const match of html.matchAll(/<a href="([^"]+)">/g)) {
+      const url = httpURL(decode(match[1]));
+      if (url) return url.href;
+    }
+  };
+  const sections = [...body.matchAll(/<h([23])>([^<]*)<\/h\1>/g)];
+  for (const label of ['Bollettini e documentazione', 'Fonti e documentazione', 'Aggiornamenti e fonti']) {
+    for (const [i, heading] of sections.entries()) {
+      if (heading[2].trim() !== label) continue;
+      const end = sections.slice(i + 1).find((next) => Number(next[1]) <= Number(heading[1]))?.index ?? body.length;
+      const url = first(body.slice(heading.index + heading[0].length, end));
+      if (url) return url;
+    }
+  }
+  return first(body);
 }

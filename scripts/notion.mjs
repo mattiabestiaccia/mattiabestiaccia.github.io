@@ -2,6 +2,7 @@
 // Le sezioni stanno in src/data/notion.json; la chiave, di sola lettura, in NOTION_TOKEN.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { primarySource } from '../src/lib/sources.mjs';
 import { escapeHtml, firstSentences, publicText, renderBody, slug } from './notion-text.mjs';
 
 const token = process.env.NOTION_TOKEN;
@@ -121,7 +122,8 @@ for (const section of sections) {
       : '';
     names.add(name);
     const brief = summary || firstSentences(blocks);
-    const front = `---\ntitle: ${JSON.stringify(title)}\n${brief && `summary: ${JSON.stringify(brief)}\n`}date: ${date}\nlang: ${section.lang}\n---\n`;
+    const primary = primarySource(post + sourceLink, officialSource);
+    const front = `---\ntitle: ${JSON.stringify(title)}\n${brief && `summary: ${JSON.stringify(brief)}\n`}${primary ? `sourceUrl: ${JSON.stringify(primary)}\n` : ''}date: ${date}\nlang: ${section.lang}\n---\n`;
     await writeFile(`${folder}/${name}.md`, `${front}\n${post}${sourceLink}\n`);
   }
   console.log(`${section.slug}: ${names.size} published`);
