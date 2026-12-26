@@ -144,19 +144,22 @@
       "title": "AI Fluency: Framework and Foundations",
       "where": "Anthropic",
       "url": "https://academy.claude.com/verify/5e1bb7228d9f3a1765c02f9c74c227a6",
-      "when": "2026-12"
+      "when": "2026-12",
+      "badge": { "src": "/badges/ai-fluency.png", "width": 900, "height": 614 }
     },
     {
       "title": "Claude 101",
       "where": "Anthropic",
       "url": "https://academy.claude.com/verify/aca2dbc52261a7754eba0bc1db795f7c",
-      "when": "2026-12"
+      "when": "2026-12",
+      "badge": { "src": "/badges/claude-101.png", "width": 900, "height": 614 }
     },
     {
       "title": "AI/ML Toolkits with Kubeflow",
       "where": "The Linux Foundation",
       "url": null,
-      "when": "2026-02"
+      "when": "2026-02",
+      "badge": { "src": "/badges/kubeflow.png", "width": 499, "height": 388 }
     }
   ]
 }
