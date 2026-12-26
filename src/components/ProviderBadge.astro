@@ -1,0 +1,6 @@
+---
+import type { Provider } from '../lib/posts';
+interface Props { provider: Provider }
+const { provider } = Astro.props;
+---
+<span class="provider-badge"><img src={provider.image} alt="" width="32" height="32" /> <span>{provider.name}</span></span>

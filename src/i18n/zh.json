@@ -101,5 +101,6 @@
   "osservatorio": "研究者 Enkk 每日精选的 AI 新闻（意大利语）。",
   "shouts": [
     "你好！"
-  ]
+  ],
+  "newsEmpty": "暂无新闻。首批更新将在此显示。"
 }

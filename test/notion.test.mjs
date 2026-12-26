@@ -307,6 +307,20 @@ globalThis.fetch = async (url, options = {}) => {
     const only = (page) => ({ ...page, properties: Object.fromEntries(Object.entries(page.properties).filter(([name]) => asked.includes(name))) });
     const body = JSON.parse(options.body);
     if (body.filter.property !== 'Non pubblicare' || body.filter.checkbox.equals !== false) throw new Error('filtro sbagliato');
+    if (!pathname.includes('43a9f0fa-2cee-8153-97ea-000bd939095b')) {
+      const company = pathname.includes('4429f0fa-2cee-8178') ? 'anthropic' : pathname.includes('4429f0fa-2cee-8162') ? 'openai' : 'google';
+      if (process.env.PENDING === company) return new Response('', { status: 404 });
+      if (process.env.BROKEN_AI === company) return new Response('', { status: 401 });
+      const addr = { anthropic: 'https://www.anthropic.com/news/test', openai: 'https://openai.com/index/test', google: 'https://blog.google/technology/ai/test' }[company];
+      const ai = (id, source, stopped = false) => ({ id, properties: {
+        'Non pubblicare': { checkbox: stopped },
+        Titolo: { title: [{ plain_text: 'Test ' + company }] },
+        'Data pubblicazione': { date: company === 'google' ? null : { start: '2026-12-26' } },
+        'Rilevata': { created_time: '2026-12-27T09:00:00Z' },
+        'Fonte ufficiale': { url: source }, Riassunto: { rich_text: [{ plain_text: 'Due frasi. Esempio.' }] },
+      }});
+      return Response.json({ results: [only(ai(company+'1', addr)), only(ai(company+'2', 'https://unofficial.example/blog')), only(ai(company+'3', 'https://app.notion.com/p/private'))], has_more: false });
+    }
     const later = [
       page('p2', 'Due', 'CVE-2'), page('p3', 'Tre', 'pixel-brus-1'),
       page('p4', 'Quattro', 'CVE-4'), page('p5', 'Cinque', 'CVE-5'), page('p6', 'Sei', 'CVE-6'),
@@ -317,7 +331,8 @@ globalThis.fetch = async (url, options = {}) => {
       ? { results: later.map(only), has_more: false }
       : { results: [only(page('p1', 'Uno: "prova"', 'CVE-2026-1'))], has_more: true, next_cursor: 'c' });
   }
-  return Response.json({ markdown: texts[url.match(/pages\\/(\\w+)\\//)[1]], truncated: false });
+  const id = url.match(/pages\\/(\\w+)\\//)[1];
+  return Response.json({ markdown: texts[id] ?? '# Cosa cambia\\nPubblico.\\n## Implicazioni pratiche\\nDettagli.\\n## Note interne\\nNon pubblicare il contesto.\\n## Fonti e documentazione\\nFonti.', truncated: false });
 };`;
 
 async function site() {
@@ -393,4 +408,34 @@ test('il riassunto automatico rispetta il primo blocco di testo e la sua sezione
     assert.equal(held, null, source);
     assert.equal(firstSentences(blocks), expected, source);
   }
+});
+
+test('Magi importa tre fonti ufficiali e non pubblica le altre, con date e ID stabili', async () => {
+  const { cwd, run } = await site();
+  const { stdout } = await run();
+  for (const [provider, address] of [
+    ['anthropic', 'https://www.anthropic.com/news/test'],
+    ['openai', 'https://openai.com/index/test'],
+    ['google', 'https://blog.google/technology/ai/test'],
+  ]) {
+    const folder = join(cwd, 'src/content/posts/magi-' + provider);
+    const files = await readdir(folder);
+    assert.equal(files.length, 1);
+    assert.match(files[0], /^[a-f0-9]{24}\.md$/);
+    const content = await readFile(join(folder, files[0]), 'utf8');
+    assert.ok(content.includes(address));
+    assert.match(content, new RegExp('date: 2026-12-' + (provider === 'google' ? '27' : '26')));
+    assert.match(content, /Implicazioni pratiche/);
+    assert.doesNotMatch(content, /Non pubblicare il contesto|unofficial\.example|app\.notion\.com/);
+    assert.match(stdout, new RegExp('magi-' + provider + ': 1 published'));
+  }
+});
+
+test('solo una nuova raccolta in attivazione può non essere ancora connessa', async () => {
+  const { cwd, run } = await site();
+  const { stdout } = await run({ PENDING: 'google' });
+  assert.match(stdout, /magi-google: Notion connection not yet granted/);
+  assert.deepEqual(await readdir(join(cwd, 'src/content/posts/magi-google')), []);
+  assert.match(stdout, /cyber-news: 2 published/);
+  await assert.rejects(run({ BROKEN_AI: 'anthropic' }), /Notion answered 401/);
 });

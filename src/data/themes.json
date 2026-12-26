@@ -523,5 +523,26 @@
    ".dddddddddddddd.",
    "................"
   ]
+ },
+ "magi": {
+  "label": "Magi System: tre fonti AI",
+  "rows": [
+   "................",
+   "..dddddddddddd..",
+   "..dggggggggggd..",
+   "..dgswwwwwwsgd..",
+   "..dgswggggwsgd..",
+   "..dgswwwwwwsgd..",
+   "..dddddddddddd..",
+   "..d....d.....d..",
+   ".ddddddd.dddddd.",
+   ".daaaaad.dssssd.",
+   ".dawwwad.dswwsd.",
+   ".dawawad.dsgwsd.",
+   ".dawwwad.dswwsd.",
+   ".daaaaad.dssssd.",
+   ".ddddddd.dddddd.",
+   "................"
+  ]
  }
 }

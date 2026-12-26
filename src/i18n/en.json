@@ -101,5 +101,6 @@
   "osservatorio": "AI news selected every day by Enkk, researcher. In Italian.",
   "shouts": [
     "Hello!"
-  ]
+  ],
+  "newsEmpty": "No news yet. The first updates will appear here."
 }

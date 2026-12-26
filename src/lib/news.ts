@@ -1,6 +1,6 @@
 import { prepare, search } from './search.js';
 
-interface Entry { url: string; title: string; summary?: string; text: string; day: string }
+interface Entry { url: string; title: string; summary?: string; text: string; day: string; provider?: { name: string; image: string } }
 const most = 30;
 
 for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
@@ -15,7 +15,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
     .then((entries: Entry[]) => prepare(entries))
     .catch((error) => { index = undefined; throw error; });
 
-  const item = ({ url, title, summary, day }: Entry) => {
+  const item = ({ url, title, summary, day, provider }: Entry) => {
     const li = document.createElement('li');
     const heading = document.createElement('h3');
     const link = document.createElement('a');
@@ -27,6 +27,18 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
     text.textContent = summary ?? '';
     time.className = 'quiet';
     time.dateTime = time.textContent = day;
+    if (provider) {
+      const badge = document.createElement('span');
+      badge.className = 'provider-badge';
+      const img = document.createElement('img');
+      img.alt = '';
+      img.src = provider.image;
+      img.width = img.height = 32;
+      const name = document.createElement('span');
+      name.textContent = provider.name;
+      badge.append(img, name);
+      li.append(badge);
+    }
     li.append(heading, text, time);
     return li;
   };

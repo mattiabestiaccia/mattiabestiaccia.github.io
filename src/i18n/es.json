@@ -101,5 +101,6 @@
   "osservatorio": "Noticias de IA seleccionadas cada día por Enkk, investigador. En italiano.",
   "shouts": [
     "¡Hola!"
-  ]
+  ],
+  "newsEmpty": "Aún no hay noticias. Las primeras novedades aparecerán aquí."
 }

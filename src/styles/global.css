@@ -453,6 +453,13 @@ h4 { margin: 0; font-size: 16px; line-height: 1.45; }
 .top .body { padding-top: 32px; }
 .top .rail { --y: 72px; }
 .masthead p { margin-top: 10px; }
+.magi-subtitle { color: var(--quiet); font-size: 15px; }
+.magi-legend { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 20px; }
+.magi-empty { margin-top: 20px; }
+.provider-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; line-height: 1.4; margin-bottom: 8px; }
+.provider-badge img { display: block; flex: none; width: 32px; height: 32px; image-rendering: pixelated; }
+.post-provider { margin-top: 24px; }
+.post-provider + h1 { margin-top: 4px; }
 .search { margin-top: 20px; }
 html:not(.js) .search { display: none; }
 .search label { display: block; margin-bottom: 4px; }

@@ -9,10 +9,245 @@
       "byline": "Scritta da un mio agente.",
       "lang": "it",
       "dataSource": "43a9f0fa-2cee-8153-97ea-000bd939095b",
-      "properties": { "stop": "Non pubblicare", "title": "Titolo", "date": "Data notizia", "id": "ID notizia", "summary": "Riassunto" },
-      "keep": ["Cosa cambia", "Aggiornamenti e fonti", "Bollettini e documentazione"],
-      "drop": ["Bollettino o risposta originale", "Esito:"],
-      "hold": ["Brus", "Bruscia", "Mattia", "bruscia95", "mattiabestiaccia", "p1-10841", "chatgpt.com", "chat.openai.com", "claude.ai/chat", "claude.ai/share", "claude.ai/project", "gemini.google.com/share", "gemini.google.com/app", "gemini.google.com/u", "g.co/gemini/share", "notion.so", "app.notion.com", "notion.site"]
+      "properties": {
+        "stop": "Non pubblicare",
+        "title": "Titolo",
+        "date": "Data notizia",
+        "id": "ID notizia",
+        "summary": "Riassunto"
+      },
+      "keep": [
+        "Cosa cambia",
+        "Aggiornamenti e fonti",
+        "Bollettini e documentazione"
+      ],
+      "drop": [
+        "Bollettino o risposta originale",
+        "Esito:"
+      ],
+      "hold": [
+        "Brus",
+        "Bruscia",
+        "Mattia",
+        "bruscia95",
+        "mattiabestiaccia",
+        "p1-10841",
+        "chatgpt.com",
+        "chat.openai.com",
+        "claude.ai/chat",
+        "claude.ai/share",
+        "claude.ai/project",
+        "gemini.google.com/share",
+        "gemini.google.com/app",
+        "gemini.google.com/u",
+        "g.co/gemini/share",
+        "notion.so",
+        "app.notion.com",
+        "notion.site"
+      ]
+    },
+    {
+      "slug": "magi-anthropic",
+      "title": "Magi System",
+      "subtitle": "aka Big 3",
+      "topic": "magi-system",
+      "topicName": "Magi System (aka Big 3)",
+      "image": "magi",
+      "showEmpty": true,
+      "provider": {
+        "name": "Anthropic",
+        "image": "/magi/anthropic.svg"
+      },
+      "byline": "Scritta da un mio agente.",
+      "lang": "it",
+      "dataSource": "4429f0fa-2cee-8178-9fa9-000b2bf7e51c",
+      "properties": {
+        "stop": "Non pubblicare",
+        "title": "Titolo",
+        "date": "Data pubblicazione",
+        "dateFallback": "Rilevata",
+        "summary": "Riassunto",
+        "source": "Fonte ufficiale"
+      },
+      "keep": [
+        "Cosa cambia",
+        "Implicazioni pratiche",
+        "Fonti e documentazione",
+        "Aggiornamenti e fonti"
+      ],
+      "drop": [
+        "Bollettino o risposta originale",
+        "Esito:"
+      ],
+      "hold": [
+        "Brus",
+        "Bruscia",
+        "Mattia",
+        "bruscia95",
+        "mattiabestiaccia",
+        "p1-10841",
+        "chatgpt.com",
+        "chat.openai.com",
+        "claude.ai/chat",
+        "claude.ai/share",
+        "claude.ai/project",
+        "gemini.google.com/share",
+        "gemini.google.com/app",
+        "gemini.google.com/u",
+        "g.co/gemini/share",
+        "notion.so",
+        "app.notion.com",
+        "notion.site"
+      ],
+      "onboarding": true,
+      "sourceDomains": [
+        "anthropic.com",
+        "claude.com",
+        "claude.ai",
+        "anthropics.github.io"
+      ],
+      "sourceOwners": [
+        "anthropics"
+      ]
+    },
+    {
+      "slug": "magi-openai",
+      "title": "Magi System",
+      "subtitle": "aka Big 3",
+      "topic": "magi-system",
+      "topicName": "Magi System (aka Big 3)",
+      "image": "magi",
+      "showEmpty": true,
+      "provider": {
+        "name": "OpenAI",
+        "image": "/magi/openai.svg"
+      },
+      "byline": "Scritta da un mio agente.",
+      "lang": "it",
+      "dataSource": "4429f0fa-2cee-8162-b647-000b7fe209b8",
+      "properties": {
+        "stop": "Non pubblicare",
+        "title": "Titolo",
+        "date": "Data pubblicazione",
+        "dateFallback": "Rilevata",
+        "summary": "Riassunto",
+        "source": "Fonte ufficiale"
+      },
+      "keep": [
+        "Cosa cambia",
+        "Implicazioni pratiche",
+        "Fonti e documentazione",
+        "Aggiornamenti e fonti"
+      ],
+      "drop": [
+        "Bollettino o risposta originale",
+        "Esito:"
+      ],
+      "hold": [
+        "Brus",
+        "Bruscia",
+        "Mattia",
+        "bruscia95",
+        "mattiabestiaccia",
+        "p1-10841",
+        "chatgpt.com",
+        "chat.openai.com",
+        "claude.ai/chat",
+        "claude.ai/share",
+        "claude.ai/project",
+        "gemini.google.com/share",
+        "gemini.google.com/app",
+        "gemini.google.com/u",
+        "g.co/gemini/share",
+        "notion.so",
+        "app.notion.com",
+        "notion.site"
+      ],
+      "onboarding": true,
+      "sourceDomains": [
+        "openai.com",
+        "openai.github.io"
+      ],
+      "sourceOwners": [
+        "openai"
+      ]
+    },
+    {
+      "slug": "magi-google",
+      "title": "Magi System",
+      "subtitle": "aka Big 3",
+      "topic": "magi-system",
+      "topicName": "Magi System (aka Big 3)",
+      "image": "magi",
+      "showEmpty": true,
+      "provider": {
+        "name": "Google",
+        "image": "/magi/google.svg"
+      },
+      "byline": "Scritta da un mio agente.",
+      "lang": "it",
+      "dataSource": "4429f0fa-2cee-814a-8a93-000bc9ec13ae",
+      "properties": {
+        "stop": "Non pubblicare",
+        "title": "Titolo",
+        "date": "Data pubblicazione",
+        "dateFallback": "Rilevata",
+        "summary": "Riassunto",
+        "source": "Fonte ufficiale"
+      },
+      "keep": [
+        "Cosa cambia",
+        "Implicazioni pratiche",
+        "Fonti e documentazione",
+        "Aggiornamenti e fonti"
+      ],
+      "drop": [
+        "Bollettino o risposta originale",
+        "Esito:"
+      ],
+      "hold": [
+        "Brus",
+        "Bruscia",
+        "Mattia",
+        "bruscia95",
+        "mattiabestiaccia",
+        "p1-10841",
+        "chatgpt.com",
+        "chat.openai.com",
+        "claude.ai/chat",
+        "claude.ai/share",
+        "claude.ai/project",
+        "gemini.google.com/share",
+        "gemini.google.com/app",
+        "gemini.google.com/u",
+        "g.co/gemini/share",
+        "notion.so",
+        "app.notion.com",
+        "notion.site"
+      ],
+      "onboarding": true,
+      "sourceDomains": [
+        "blog.google",
+        "deepmind.google",
+        "research.google",
+        "developers.googleblog.com",
+        "ai.google.dev",
+        "cloud.google.com",
+        "developers.google.com",
+        "gemini.google.com",
+        "support.google.com",
+        "labs.google",
+        "ai.google",
+        "google.github.io",
+        "google-gemini.github.io",
+        "google-deepmind.github.io"
+      ],
+      "sourceOwners": [
+        "google",
+        "google-deepmind",
+        "google-gemini",
+        "googleapis"
+      ]
     }
   ]
 }

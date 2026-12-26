@@ -101,5 +101,6 @@
   "osservatorio": "Notizie sull’AI scelte ogni giorno da Enkk, ricercatore.",
   "shouts": [
     "Ciao!"
-  ]
+  ],
+  "newsEmpty": "Ancora nessuna notizia. I primi aggiornamenti compariranno qui."
 }

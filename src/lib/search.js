@@ -44,7 +44,7 @@ function closeness(term, list, joined) {
 /** Prepara le voci `{ title, summary, text }` una volta sola. */
 export const prepare = (entries) => entries.map((entry) => ({
   entry,
-  fields: [[entry.title, 4], [entry.summary, 2], [entry.text, 1]].map(([text, weight]) => {
+  fields: [[entry.title, 4], [entry.summary, 2], [entry.text, 1], [entry.provider?.name, 4]].map(([text, weight]) => {
     const list = [...new Set(words(text ?? ''))];
     return { list, joined: words(text ?? '').join(''), weight };
   }),
