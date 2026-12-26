@@ -104,7 +104,8 @@
         "anthropic.com",
         "claude.com",
         "claude.ai",
-        "anthropics.github.io"
+        "anthropics.github.io",
+        "claude.dev"
       ],
       "sourceOwners": [
         "anthropics"
@@ -223,7 +224,9 @@
         "g.co/gemini/share",
         "notion.so",
         "app.notion.com",
-        "notion.site"
+        "notion.site",
+        "aistudio.google.com/app",
+        "aistudio.google.com/prompts"
       ],
       "onboarding": true,
       "sourceDomains": [
@@ -240,7 +243,9 @@
         "ai.google",
         "google.github.io",
         "google-gemini.github.io",
-        "google-deepmind.github.io"
+        "google-deepmind.github.io",
+        "antigravity.google",
+        "aistudio.google.com"
       ],
       "sourceOwners": [
         "google",
