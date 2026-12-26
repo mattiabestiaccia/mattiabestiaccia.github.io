@@ -16,6 +16,7 @@ import puffer from '../assets/puffer.svg?raw';
 interface Props { code: Code; section: Topic; posts: Post[] }
 const { code, section, posts } = Astro.props;
 const t = copy[code];
+const magi = section.topic === 'magi-system';
 const [today, ...before] = byDay(posts);
 const track = rail(Array(1 + (today?.posts.length ?? 0) + before.length).fill('w'));
 ---
@@ -23,14 +24,17 @@ const track = rail(Array(1 + (today?.posts.length ?? 0) + before.length).fill('w
   <div class="flow">
     <Row cell={track.next()} kind="top">
       <div class="masthead">
-        <ThemeImage name={section.image} />
+        {!magi && <ThemeImage name={section.image} />}
         <div>
           <h2 class="t" lang={section.lang}><span class="sr">{section.title}</span><span class="ink" aria-hidden="true"><PixelText text={section.title} /></span></h2>
           {section.subtitle && <p class="magi-subtitle" lang="en">{section.subtitle}</p>}
           {today && <p><time datetime={today.day}>{dayName(today.day, code)}</time></p>}
         </div>
       </div>
-      {section.providers.length > 0 && <div class="magi-legend">{section.providers.map((provider) => <ProviderBadge provider={provider} />)}</div>}
+      {magi && <a class="magi-cover" href="#magi-news" lang="it">
+        <img src="/magi/cover.png" width="2048" height="1408" alt="Magi System, evoluzione LLM: Melchior Anthropic, Balthasar OpenAI, Casper Google. Avanti alle notizie." fetchpriority="high" />
+      </a>}
+      {section.providers.length > 0 && <div class="magi-legend" id={magi ? "magi-news" : undefined} tabindex={magi ? -1 : undefined}>{section.providers.map((provider) => <ProviderBadge provider={provider} />)}</div>}
       <SourceRegistry posts={posts} section={section} t={t} />
       {today ? <NewsSearch slug={section.slug} t={t} lang={section.lang} /> : <p class="quiet magi-empty">{t.newsEmpty}</p>}
     </Row>

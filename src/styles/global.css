@@ -454,6 +454,10 @@ h4 { margin: 0; font-size: 16px; line-height: 1.45; }
 .top .rail { --y: 72px; }
 .masthead p { margin-top: 10px; }
 .magi-subtitle { color: var(--quiet); font-size: 15px; }
+.magi-cover { display: block; width: 100%; max-width: none; margin-top: 20px; border: 2px solid var(--edge); }
+.magi-cover img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.magi-cover:focus-visible { outline: 3px solid var(--violet); outline-offset: 4px; }
+#magi-news { scroll-margin-block-start: 16px; }
 .magi-legend { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 20px; }
 .magi-empty { margin-top: 20px; }
 .source-register { margin-top: 16px; }
