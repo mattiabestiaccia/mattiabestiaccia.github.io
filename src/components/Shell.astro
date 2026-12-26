@@ -16,7 +16,8 @@ import portrait from '../assets/portrait.svg?raw';
 interface Props { code: Code; title: string; description: string; sub?: string }
 const { code, title, description, sub = '' } = Astro.props;
 const t = copy[code];
-const cv = '/CV-Mattia-Bruscia-EN.pdf';
+// In italiano e nei dialetti il CV è quello italiano, nelle altre lingue quello inglese.
+const cv = `/CV-Mattia-Bruscia-${code === 'it' || languages[code].dialect ? 'IT' : 'EN'}.pdf`;
 const all = await published();
 const hasPosts = all.some((post) => !sectionOf(post) && post.data.kind !== 'guide');
 const sections = [
