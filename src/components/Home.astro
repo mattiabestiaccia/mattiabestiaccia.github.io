@@ -69,8 +69,13 @@ const track = rail([
       </Row>
       {site.certificates.map((item) => (
         <Row cell={track.next()} when={month(item.when)}>
-          <h3>{item.url ? <a href={item.url}>{item.title}</a> : item.title}</h3>
-          <p>{t.cert}, <bdi>{item.where}</bdi></p>
+          <div class="certificate">
+            <div class="certificate-copy">
+              <h3>{item.url ? <a href={item.url}>{item.title}</a> : item.title}</h3>
+              <p>{t.cert}, <bdi>{item.where}</bdi></p>
+            </div>
+            {item.badge && <img class="certificate-badge" src={item.badge.src} width={item.badge.width} height={item.badge.height} alt="" decoding="async" loading="lazy" />}
+          </div>
         </Row>
       ))}
     </section>

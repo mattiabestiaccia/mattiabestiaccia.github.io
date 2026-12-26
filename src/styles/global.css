@@ -132,6 +132,9 @@ dl div { padding-bottom: 18px; }
   text-align: center;
 }
 dt { color: var(--violet); font-weight: 700; }
+.certificate { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.certificate-copy { flex: 1 1 15rem; min-width: 0; }
+.certificate-badge { display: block; width: min(12rem, 100%); height: auto; flex: none; border: 1px solid var(--edge); }
 
 /* Corsie: --x è la posizione della linea nella colonna. */
 .w { --k: var(--green); --x: var(--trunk); }
