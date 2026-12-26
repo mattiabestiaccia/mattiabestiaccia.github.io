@@ -5,9 +5,10 @@ import PixelText from './PixelText.astro';
 import Icon from './Icon.astro';
 import Languages from './Languages.astro';
 import Keys from './Keys.astro';
+import Message from './Message.astro';
 import { platforms } from '../lib/contacts';
 import { copy, languages, path, type Code } from '../lib/languages';
-import { inSection, published, sections as topics } from '../lib/posts';
+import { inSection, published, sectionOf, sections as topics } from '../lib/posts';
 import site from '../data/site.json';
 import portrait from '../assets/portrait.svg?raw';
 
@@ -16,8 +17,13 @@ interface Props { code: Code; title: string; description: string; sub?: string }
 const { code, title, description, sub = '' } = Astro.props;
 const t = copy[code];
 const cv = '/CV-Mattia-Bruscia-EN.pdf';
-const sections = ['about', 'method', 'skills', 'projects', 'work', 'papers', 'study', 'posts'] as const;
 const all = await published();
+const hasPosts = all.some((post) => !sectionOf(post) && post.data.kind !== 'guide');
+const sections = [
+  ...(['about', 'method', 'skills', 'projects', 'work', 'papers', 'study'] as const).map((id) => ({ id, label: t[id] })),
+  ...(hasPosts ? [{ id: 'posts', label: t.posts }] : []),
+  { id: 'reads', label: t.reads }, { id: 'contacts', label: t.contact },
+];
 const news = topics.filter(({ slug }) => inSection(all, slug).length).map(({ topic, topicName }) => ({ sub: `news/${topic}/`, name: topicName }));
 const guides = 'guides/';
 const current = (page: string) => (page === sub ? 'page' : undefined);
@@ -36,7 +42,7 @@ const current = (page: string) => (page === sub ? 'page' : undefined);
     <nav class="menu pane" aria-label={t.change}>
       <div class:list={['area', { on: !sub }]}>
         <a class="branch" href={path(code)}>Mattia</a>
-        <ul>{sections.map((id) => <li><a href={`${path(code)}#${id}`} data-section={sub ? undefined : id}>{t[id]}</a></li>)}</ul>
+        <ul>{sections.map(({ id, label }) => <li><a href={`${path(code)}#${id}`} data-section={sub ? undefined : id}>{label}</a></li>)}</ul>
       </div>
       <div class:list={['area', { on: sub }]}>
         <a class="branch" href={`${path(code)}${news[0]?.sub ?? guides}`}>{t.deep}</a>
@@ -62,8 +68,9 @@ const current = (page: string) => (page === sub ? 'page' : undefined);
       </button>
       <Languages code={code} sub={sub} />
       <a href={cv}>{t.cv}</a>
-      <a href={`${path(code)}#message`} class="write">{t.write}</a>
+      <a href={`mailto:${site.email}`} class="write">{t.write}</a>
     </footer>
+    <Message t={t} />
     <Keys t={t} news={news.length > 0} />
   </div>
   <script>import '../lib/page';</script>

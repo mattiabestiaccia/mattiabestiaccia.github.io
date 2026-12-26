@@ -120,10 +120,10 @@ const track = rail([
 
     <div class="track" aria-hidden="true"><div class="veil"></div><div class="diver w" set:html={puffer} /></div>
   </div>
-  <section id="posts" aria-labelledby="posts-title">
+  {posts.length > 0 && <section id="posts" aria-labelledby="posts-title">
     <div class="body">
       <Title id="posts" text={t.posts} />
-      <p>{posts.length ? t.postsIntro : t.postsEmpty}</p>
+      <p>{t.postsIntro}</p>
     </div>
     {posts.map((post) => (
       <div class="body">
@@ -132,23 +132,18 @@ const track = rail([
         {post.data.summary && <p lang={post.data.lang} dir="auto">{post.data.summary}</p>}
       </div>
     ))}
+  </section>}
+  <section id="reads" aria-labelledby="reads-title">
+    {!posts.length && <span id="posts" class="old-section" aria-hidden="true"></span>}
     <div class="body">
-      <h3>{t.reads}</h3>
+      <Title id="reads" text={t.reads} />
       <ul class="reads">{site.reads.map((item) => <li><a href={item.url}>{item.name}</a><br />{t[item.text as 'xread']}</li>)}</ul>
     </div>
+  </section>
+  <section id="contacts" aria-labelledby="contacts-title">
     <div class="body">
-      <h3 id="message">{t.formTitle}</h3>
-      <form class="note" action={site.form} method="post" data-sent={t.sent} data-failed={t.failed} data-mail={site.email}>
-        <label>{t.fName}<input name="name" autocomplete="name" required maxlength="100" /></label>
-        <label>{t.fMail}<input name="email" type="email" autocomplete="email" required maxlength="200" dir="ltr" /></label>
-        <label class="full">{t.fMsg}<textarea name="message" rows="5" required maxlength="4000"></textarea></label>
-        <input class="trap" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        <p class="full quiet">{t.privacy} <a href="/privacy/">Privacy</a></p>
-        <button type="submit">{t.send}</button>
-        <p class="full result" role="status"></p>
-      </form>
-      <h3 id="contacts">{t.contact}</h3>
-      <ul class="contacts" aria-labelledby="contacts">
+      <Title id="contacts" text={t.contact} />
+      <ul class="contacts" aria-labelledby="contacts-title">
         {contacts.map(({ icon, name, url, text }) => <li><a href={url} aria-label={`${name} ${text}`} dir="ltr"><Icon name={icon} /><span>{text}</span></a></li>)}
       </ul>
     </div>

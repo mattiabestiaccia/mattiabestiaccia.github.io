@@ -197,14 +197,6 @@ for (const type of ['wheel', 'touchmove', 'pointerdown']) {
 
 pane.addEventListener('focusin', () => { chosen = false; });
 
-document.querySelector('.write')!.addEventListener('click', (event) => {
-  if (!document.querySelector('.note')) return; // il modulo sta nella pagina principale
-  event.preventDefault();
-  chosen = false;
-  document.querySelector('.note')!.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
-  document.querySelector<HTMLInputElement>('.note input')!.focus({ preventScroll: true });
-});
-
 links.forEach((link, now) => link.addEventListener('click', (event) => {
   if (event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
@@ -254,7 +246,8 @@ document.querySelectorAll<HTMLButtonElement>('.kb button').forEach((button) => {
   button.addEventListener('click', () => move(Number(button.dataset.step)));
 });
 
-const start = links.findIndex((link) => link.hash === location.hash);
+const initialHash = location.hash === '#posts' && !document.querySelector('section#posts') ? '#reads' : location.hash;
+const start = links.findIndex((link) => link.hash === initialHash);
 if (start > 0) { chosen = true; mark(start); }
 else if (!links.length) show(menu.querySelector<HTMLAnchorElement>('[aria-current]')!);
 measure();
