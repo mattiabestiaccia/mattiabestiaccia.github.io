@@ -84,7 +84,6 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
 .nets { display: flex; margin: 0 0 14px -6px; }
 .nets a { display: grid; place-items: center; width: 36px; height: 40px; }
 .nets a:hover { background: var(--ink); color: var(--lilac); }
-.note + h3 { margin-top: 36px; }
 .body > .contacts li { margin: 0; }
 .contacts { display: grid; grid-template-columns: repeat(auto-fill, min(240px, 100%)); gap: 4px 40px; }
 .contacts a { display: flex; align-items: center; gap: 12px; min-height: 40px; text-decoration: none; }
@@ -96,7 +95,8 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
 .flow { --rail: 316px; --trunk: 40px; --fish: 68px; --head: 72px; position: relative; }
 .flow:not(:has(+ section)) { min-height: 100%; }
 /* Dopo gli studi la timeline è finita: ciò che segue occupa tutta la larghezza. */
-.flow + section { padding-bottom: 24px; border-top: 2px solid var(--edge); }
+.flow ~ section { padding-bottom: 24px; border-top: 2px solid var(--edge); }
+.old-section { display: block; height: 0; }
 .flow::before {
   content: "";
   position: absolute;
@@ -395,7 +395,29 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
   100% { opacity: 0; transform: translateY(-6px); }
 }
 
-/* Messaggio. */
+/* Letture, contatti e pannello messaggi. */
+.message-panel {
+  position: fixed;
+  inset: auto 24px 76px auto;
+  margin: 0;
+  width: min(540px, calc(100vw - 48px));
+  max-width: none;
+  max-height: calc(100dvh - 100px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+  border: 2px solid var(--edge);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 6px 6px 0 color-mix(in srgb, var(--ink) 32%, transparent);
+}
+.message-panel::backdrop { background: rgb(11 16 12 / 0.45); }
+.message-panel header { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--edge); padding-bottom: 10px; }
+.message-panel h2 { font-size: 20px; color: var(--violet); }
+.message-panel :focus-visible { outline-color: var(--violet); }
+.message-panel[open] { animation: message-in 180ms ease-out; }
+@keyframes message-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
 .reads li + li { margin-top: 10px; }
 .note { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
 .note .full { grid-column: 1 / -1; }
@@ -532,7 +554,7 @@ details .news { margin: 4px 0 24px; }
   .det { overflow: visible; }
   .flow { --rail: 70px; --trunk: 18px; --fish: 34px; }
   .flow::before { inset: 0 auto 0 0; border: 0; border-right: 2px solid var(--edge); }
-  section[id], #message { scroll-margin-top: 98px; }
+  section[id], .old-section { scroll-margin-top: 98px; }
   .row { grid-template-columns: var(--rail) minmax(0, 1fr); }
   .rail { order: -1; padding: 0; }
   .rail .date, .rail .leg { display: none; }
@@ -554,6 +576,18 @@ details .news { margin: 4px 0 24px; }
   .masthead .t .px { width: calc(var(--w) * 3px); }
 }
 
+@media (max-width: 700px) {
+  .message-panel {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 92dvh;
+    border-width: 2px 0 0;
+    padding: 16px 18px max(16px, env(safe-area-inset-bottom));
+    box-shadow: none;
+  }
+  .message-panel .note { gap: 10px; }
+}
+
 @media (max-width: 540px) {
   .pick .name { display: none; }
   .pick .short { display: inline; }
@@ -572,7 +606,7 @@ details .news { margin: 4px 0 24px; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .im, .ciuffo, .bolla, .io .head, .io .big, .z, .fish .jig, .fish .trick { animation: none !important; }
+  .im, .ciuffo, .bolla, .io .head, .io .big, .z, .fish .jig, .fish .trick, .message-panel[open] { animation: none !important; }
   .diver, .veil { transition: none; }
   .shout, .cursor, .js .typed:not(.on) { animation: none; }
   .c0 { opacity: 1; }

@@ -1,0 +1,23 @@
+---
+import type { Copy } from '../lib/languages';
+import site from '../data/site.json';
+interface Props { t: Copy }
+const { t } = Astro.props;
+---
+<dialog id="message" class="message-panel" aria-labelledby="message-title">
+  <header>
+    <h2 id="message-title" dir="auto">{t.formTitle}</h2>
+    <button class="tool shut" type="button" aria-label={t.close}>
+      <svg viewBox="0 0 7 7" width="21" height="21" aria-hidden="true"><path d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z" /></svg>
+    </button>
+  </header>
+  <form class="note" action={site.form} method="post" data-sent={t.sent} data-failed={t.failed} data-mail={site.email}>
+    <label>{t.fName}<input name="name" autocomplete="name" required maxlength="100" /></label>
+    <label>{t.fMail}<input name="email" type="email" autocomplete="email" required maxlength="200" dir="ltr" /></label>
+    <label class="full">{t.fMsg}<textarea name="message" rows="5" required maxlength="4000"></textarea></label>
+    <input class="trap" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <p class="full quiet">{t.privacy} <a href="/privacy/">Privacy</a></p>
+    <button type="submit">{t.send}</button>
+    <p class="full result" role="status"></p>
+  </form>
+</dialog>
