@@ -1,6 +1,7 @@
 // Scarica da Notion tutte le voci, tranne quelle con la casella che le ferma, e ne fa post, una cartella per sezione.
 // Le sezioni stanno in src/data/notion.json; la chiave, di sola lettura, in NOTION_TOKEN.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { escapeHtml, firstSentences, publicText, renderBody, slug } from './notion-text.mjs';
 
 const token = process.env.NOTION_TOKEN;
@@ -20,7 +21,7 @@ async function notion(path, body, tries = 4) {
     await new Promise((done) => setTimeout(done, 1000 * (Number(response.headers.get('retry-after')) || 2)));
     return notion(path, body, tries - 1);
   }
-  if (!response.ok) throw new Error(`Notion answered ${response.status}`);
+  if (!response.ok) throw Object.assign(new Error(`Notion answered ${response.status}`), { status: response.status });
   return response.json();
 }
 
@@ -68,13 +69,34 @@ for (const section of sections) {
   // Il registro pubblico riporta l'ID della pagina e un motivo fisso, senza testo della voce.
   const hold = (page, why) => console.log(`::warning::${section.slug}: page ${slug(page.id)} ${why}, not published`);
 
-  for (const page of await chosen(section)) {
+  // Solo durante l'attivazione di una nuova raccolta, un database ancora non
+  // connesso non deve bloccare il resto del sito. Nessuna voce viene pubblicata.
+  let pages;
+  try { pages = await chosen(section); }
+  catch (error) {
+    if (!section.onboarding || ![403, 404].includes(error.status)) throw error;
+    console.log(`::warning::${section.slug}: Notion connection not yet granted, not published`);
+    continue;
+  }
+  for (const page of pages) {
     const { properties } = section;
     const title = text(page.properties[properties.title]);
-    const date = page.properties[properties.date]?.date?.start?.slice(0, 10);
+    const date = (page.properties[properties.date]?.date?.start ?? page.properties[properties.dateFallback]?.created_time)?.slice(0, 10);
+    const officialSource = properties.source && page.properties[properties.source]?.url;
     const id = text(page.properties[properties.id]);
+    // ID stabile anche se il titolo/URL canonico cambia, senza esporre l'ID Notion.
+    const name = section.provider ? createHash('sha256').update(page.id).digest('hex').slice(0, 24) : slug(id) || slug(page.id);
+    if (section.provider) {
+      let url;
+      try { url = new URL(officialSource); } catch { /* manca la fonte */ }
+      const accepted = url && (section.sourceDomains.some((host) => url.hostname === host || url.hostname.endsWith('.' + host))
+        || (url.hostname === 'github.com' && section.sourceOwners.includes(url.pathname.split('/')[1]?.toLowerCase())));
+      if (!accepted || url.protocol !== 'https:' || url.username || url.password || url.port) {
+        hold(page, 'lacks a valid source');
+        continue;
+      }
+    }
     const summary = text(page.properties[properties.summary]).replace(/\s+/g, ' ');
-    const name = slug(id) || slug(page.id);
     if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date) || names.has(name)) {
       hold(page, 'lacks a title, a date or its own ID');
       continue;
@@ -82,7 +104,7 @@ for (const section of sections) {
 
     const source = await notion(`/pages/${page.id}/markdown?markdown_version=v2`);
     if (source.truncated) { hold(page, 'arrived incomplete'); continue; }
-    const { blocks, images, held } = publicText(source.markdown, title, section, id, summary);
+    const { blocks, images, held } = publicText(source.markdown, title, section, officialSource || id, summary);
     if (held) { hold(page, held); continue; }
 
     const copied = [];
@@ -93,10 +115,14 @@ for (const section of sections) {
     }
     const post = renderBody(blocks, copied);
     if (!post) { hold(page, 'has no public section'); continue; }
+    const sourceHref = section.provider ? escapeHtml(new URL(officialSource).href) : '';
+    const sourceLink = sourceHref && !post.includes(`href="${sourceHref}"`)
+      ? `\n<p><a href="${sourceHref}">Fonte ufficiale · ${escapeHtml(section.provider.name)}</a></p>`
+      : '';
     names.add(name);
     const brief = summary || firstSentences(blocks);
     const front = `---\ntitle: ${JSON.stringify(title)}\n${brief && `summary: ${JSON.stringify(brief)}\n`}date: ${date}\nlang: ${section.lang}\n---\n`;
-    await writeFile(`${folder}/${name}.md`, `${front}\n${post}\n`);
+    await writeFile(`${folder}/${name}.md`, `${front}\n${post}${sourceLink}\n`);
   }
   console.log(`${section.slug}: ${names.size} published`);
 }

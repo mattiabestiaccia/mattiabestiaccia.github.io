@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProviderBadge from '../../components/ProviderBadge.astro';
 import { copy, path, type Code } from '../../lib/languages';
 import { published, sectionOf } from '../../lib/posts';
 
@@ -20,6 +21,7 @@ const back = section
 <BaseLayout title={`${post.data.title}, Mattia Bruscia`} description={post.data.summary ?? post.data.title}>
   <main class="post" lang={post.data.lang}>
     <a href={back.href}>← {back.label}</a>
+    {section?.provider && <div class="post-provider"><ProviderBadge provider={section.provider} /></div>}
     <h1>{post.data.title}</h1>
     <p class="quiet"><time datetime={post.data.date.toISOString().slice(0, 10)}>{post.data.date.toISOString().slice(0, 10)}</time></p>
     <div class="text"><Content /></div>

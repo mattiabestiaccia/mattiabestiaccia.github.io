@@ -43,3 +43,13 @@ test('servono tutte le parole, e nei numeri nessun errore è ammesso', () => {
   assert.deepEqual(found('zanzibar'), []);
   assert.deepEqual(found('  '), []);
 });
+
+test('la ricerca nelle notizie Magi trova anche il nome del produttore', () => {
+  const items = prepare([
+    { title: 'Changes to an SDK', text: 'Una nuova guida.', provider: { name: 'Anthropic' } },
+    { title: 'Building agents', text: 'Un nuovo articolo.', provider: { name: 'OpenAI' } },
+    { title: 'Model improvements', text: 'Un aggiornamento.', provider: { name: 'Google' } },
+  ]);
+  assert.equal(search(items, 'Anthropic').length, 1);
+  assert.equal(search(items, 'OpenAI')[0].title, 'Building agents');
+});
