@@ -102,5 +102,10 @@
   "shouts": [
     "你好！"
   ],
-  "newsEmpty": "暂无新闻。首批更新将在此显示。"
+  "newsEmpty": "暂无新闻。首批更新将在此显示。",
+  "sourcesTitle": "已使用的来源",
+  "sourcesHelp": "已发布新闻引用的域名。数字表示引用该来源的文章数量。",
+  "sourcesLatest": "最新引用",
+  "sourcesCount": "篇新闻",
+  "sourcesEmpty": "暂无来源。"
 }

@@ -105,5 +105,10 @@
     "O icché tu fai?",
     "Che garbo!"
   ],
-  "newsEmpty": "Ancora nulla di nuovo. I primi aggiornamenti arrivano qui."
+  "newsEmpty": "Ancora nulla di nuovo. I primi aggiornamenti arrivano qui.",
+  "sourcesTitle": "Fonti utilizzate",
+  "sourcesHelp": "Domini citati nelle notizie pubblicate. Il numero indica quante notizie citano la fonte.",
+  "sourcesLatest": "Ultima citazione",
+  "sourcesCount": "notizie",
+  "sourcesEmpty": "Ancora nessuna fonte."
 }

@@ -105,5 +105,10 @@
     "Maronna mia!",
     "Che bellezza!"
   ],
-  "newsEmpty": "Ancora nisciuna nutizia. E primme novità arrivano ccà."
+  "newsEmpty": "Ancora nisciuna nutizia. E primme novità arrivano ccà.",
+  "sourcesTitle": "Fonti utilizzate",
+  "sourcesHelp": "Domini citati nelle notizie pubblicate. Il numero indica quante notizie citano la fonte.",
+  "sourcesLatest": "Ultima citazione",
+  "sourcesCount": "notizie",
+  "sourcesEmpty": "Ancora nessuna fonte."
 }

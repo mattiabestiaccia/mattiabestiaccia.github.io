@@ -102,5 +102,10 @@
   "shouts": [
     "Ciao!"
   ],
-  "newsEmpty": "Ancora nessuna notizia. I primi aggiornamenti compariranno qui."
+  "newsEmpty": "Ancora nessuna notizia. I primi aggiornamenti compariranno qui.",
+  "sourcesTitle": "Fonti utilizzate",
+  "sourcesHelp": "Domini citati nelle notizie pubblicate. Il numero indica quante notizie citano la fonte.",
+  "sourcesLatest": "Ultima citazione",
+  "sourcesCount": "notizie",
+  "sourcesEmpty": "Ancora nessuna fonte."
 }

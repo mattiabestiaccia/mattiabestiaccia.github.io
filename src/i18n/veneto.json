@@ -105,5 +105,10 @@
     "Dai che ndemo!",
     "Ara che beo!"
   ],
-  "newsEmpty": "Ancora gnente notisie. Le prime novità le riva qua."
+  "newsEmpty": "Ancora gnente notisie. Le prime novità le riva qua.",
+  "sourcesTitle": "Fonti utilizzate",
+  "sourcesHelp": "Domini citati nelle notizie pubblicate. Il numero indica quante notizie citano la fonte.",
+  "sourcesLatest": "Ultima citazione",
+  "sourcesCount": "notizie",
+  "sourcesEmpty": "Ancora nessuna fonte."
 }

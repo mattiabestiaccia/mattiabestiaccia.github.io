@@ -1,0 +1,34 @@
+---
+import ProviderBadge from './ProviderBadge.astro';
+import { citedSources } from '../lib/sources.mjs';
+import { sectionOf, type Post, type Topic } from '../lib/posts';
+import type { Copy } from '../lib/languages';
+
+interface Props { posts: Post[]; section: Topic; t: Copy }
+const { posts, section, t } = Astro.props;
+const groups = section.providers.length
+  ? section.providers.map((provider) => ({
+      name: provider.name, provider,
+      sources: citedSources(posts.filter((post) => sectionOf(post)?.provider?.name === provider.name)),
+    }))
+  : [{ name: section.topicName, provider: undefined, sources: citedSources(posts) }];
+const count = groups.reduce((n, group) => n + group.sources.length, 0);
+---
+<details class="source-register" id="fonti">
+  <summary><span>{t.sourcesTitle}</span><span class="quiet">{count}</span></summary>
+  <p class="quiet">{t.sourcesHelp}</p>
+  {groups.map(({ name, provider, sources }) => (
+    <section class="source-group" aria-label={name}>
+      {provider ? <h3><ProviderBadge provider={provider} /></h3> : <h3 class="sr">{name}</h3>}
+      {sources.length ? <ul>
+        {sources.map((source) => (
+          <li>
+            <a class="source-domain" href={source.home} dir="ltr">{source.domain}</a>
+            <span class="quiet source-count" aria-label={`${source.count} ${t.sourcesCount}`}>{source.count}</span>
+            <a class="source-example" href={source.example} aria-label={`${t.sourcesLatest}: ${source.domain}`}>{t.sourcesLatest} <span aria-hidden="true">↗</span></a>
+          </li>
+        ))}
+      </ul> : <p class="quiet">{t.sourcesEmpty}</p>}
+    </section>
+  ))}
+</details>
