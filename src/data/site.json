@@ -80,7 +80,7 @@
       "text": "p2",
       "url": null,
       "year": "2026",
-      "status": "design"
+      "status": "ongoing"
     },
     {
       "name": "brudr",
@@ -100,23 +100,27 @@
   "skills": [
     {
       "area": "s1",
-      "items": "harness design, parallel orchestration, skills, hooks, MCP, sandboxing, least privilege, quality gates"
+      "items": "Claude Code (CLI and desktop app, main driver), Codex, Antigravity, Pi, LangChain, LangGraph, Microsoft Foundry, Langfuse (observability)"
     },
     {
       "area": "s2",
-      "items": "reference datasets, output evaluation, human review, Langfuse"
+      "items": "harness design, prompt and context engineering, agent orchestration, RAG, structured outputs, skills, hooks, MCP, sandboxing, least privilege, quality gates"
     },
     {
       "area": "s3",
-      "items": "LLMs, agents, RAG, LangChain, LangGraph, Microsoft Foundry, structured outputs"
+      "items": "classification, data extraction, OCR, data analysis"
     },
     {
       "area": "s4",
-      "items": "Docker, Kubernetes (basic), GitLab, GitHub Actions, Linux"
+      "items": "Python, FastAPI, REST APIs, PostgreSQL, SQLAlchemy, React, TypeScript"
     },
     {
       "area": "s5",
-      "items": "Python, FastAPI, PostgreSQL, React, TypeScript"
+      "items": "Microsoft Graph, SharePoint, Google Drive, Jev (System One decision model, TypeSafe SDK)"
+    },
+    {
+      "area": "s6",
+      "items": "GitLab, GitHub Actions, CI/CD, Docker, Kubernetes (basic), automated testing (pytest, Vitest), code review, Clean Architecture, application security"
     }
   ],
   "papers": [
@@ -157,7 +161,7 @@
     {
       "title": "AI/ML Toolkits with Kubeflow",
       "where": "The Linux Foundation",
-      "url": null,
+      "url": "https://www.credly.com/badges/13433768-9380-4b59-a3a3-751befa6a0b5",
       "when": "2026-02",
       "badge": { "src": "/badges/kubeflow.png", "width": 499, "height": 388 }
     }
